@@ -166,44 +166,91 @@ async function request7(p){
 const $=s=>root.getElementById(s);
 const words=['К разбору','В работе','Сверено'];
 let current=null,mode='issue',state='',busy=false,opened='',queued=null;
+const drafts=new Map();
+let needsRead=false,writing=false;
+const host=container.querySelector('#inline7');
+host.canLeave=()=>!writing&&(!drafts.size||window.confirm('Есть несохранённые уточнения. Выйти и сбросить их?'));
+const dirty=document.createElement('div');
+dirty.setAttribute('class','muted');
+dirty.setAttribute('aria-live','polite');
+$('notice').parentNode.after(dirty);
+function dirtyHint(){dirty.textContent=drafts.size?'Несохранённых уточнений: '+drafts.size+'. Сохраняются только после подтверждения.':''}
+function byId(id){return current&&current.orders.find(x=>String(x.id)===id)}
+root.addEventListener('input',e=>{
+ const card=e.target.closest('details[data-id]');
+ if(!card||busy||needsRead)return;
+ const id=card.dataset.id,x=byId(id);
+ if(!x)return;
+ const no=card.querySelector('.num').value,date=card.querySelector('input[type=date]').value;
+ opened=id;
+ if(no===(x.corrected||'')&&date===(x.date||''))drafts.delete(id);
+ else drafts.set(id,{no,date,rev:drafts.get(id)?.rev??x.rev});
+ dirtyHint();
+});
 const escape7=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 function selectOrders(orders,group,mode,state,search){
  const q=search.trim().toLowerCase();
  const y=$('year').value;
- function matches(x){const years=new Set([x.main,x.draft,x.reg,x.date].map(v=>String(v||'').match(/\b202[67]\b/)?.[0]).filter(Boolean));return !y||(y==='?'?years.size!==1:years.has(y))}
+ function matches(x){
+   if(!y)return true;
+   const years=new Set();
+   [x.main,x.draft,x.reg,x.date].forEach(v=>{
+     for(const m of String(v||'').matchAll(/(?:^|[^0-9])(20\d{2})(?!\d)/g))years.add(m[1])
+   });
+   const known=years.size===1&&(years.has('2026')||years.has('2027'));
+   return y==='?'?!known:known&&years.has(y)
+ }
  return orders.filter(x=>matches(x)&&(!group||x.scope===group)&&(!state||state===x.status)&&
- (mode==='all'||mode==='registry'&&x.state==='В реестре'||mode==='missing'&&['Дубль','Пропуск'].includes(x.state)||mode==='issue'&&x.issue)&&
- [x.id,x.issue,x.corrected,x.no,x.state,x.main,x.draft].join(' ').toLowerCase().includes(q));
+ (mode==='all'||mode==='registry'&&x.state==='В реестре'||mode==='missing'&&['Дубль','Пропуск'].includes(x.state)||mode==='issue'&&x.issue&&x.status!=='Сверено')&&
+ [x.id,x.issue,x.corrected,x.no,x.state,x.main,x.draft,x.reg,x.date].join(' ').toLowerCase().includes(q));
 }
 function hint(s,err=false){$('notice').textContent=s;$('notice').className=err?'error':''}
 function render(){
  if(!current)return;
+ dirtyHint();
  const scope=$('scope').value,all=current.orders;
  $('when').textContent=demo?'ДЕМОВЕРСИЯ  /  БЕЗ ПОДКЛЮЧЕНИЯ':'Сверка '+current.at+' · Белград';
- $('counts').innerHTML=[['all','ID с оплатой'],['registry','В реестре'],['missing','Пропуск / дубль'],['issue','На разбор']].map(([k,title])=>'<button class="metric '+(k===mode?'selected ':'')+(k==='missing'?'attn':'')+'" data-mode="'+k+'"><b>'+selectOrders(all,scope,k,'','').length+'</b>'+title+'</button>').join('');
+ $('counts').innerHTML=[['all','ID с оплатой'],['registry','В реестре'],['missing','Пропуск / дубль'],['issue','На разбор']].map(([k,title])=>'<button class="metric '+(k===mode?'selected ':'')+(k==='missing'?'attn':'')+'" data-mode="'+k+'"><b>'+selectOrders(all,scope,k,state,$('q').value).length+'</b>'+title+'</button>').join('');
  $('statuses').innerHTML=['',...words].map(s=>'<button data-state="'+s+'" class="'+(state===s?'selected':'')+'">'+(s||'Все статусы')+'</button>').join('');
  const filtered=selectOrders(all,scope,mode,state,$('q').value);
  $('title').textContent=({all:'Все оплаты',registry:'В реестре',missing:'Пропуски и дубли',issue:'Требуют внимания'})[mode];
  $('total').textContent='Найдено  '+filtered.length;
+ $('year').title='При расхождении годов запись видна только в «Год неясен» и «Все годы».';
+ if($('year').value==='?')$('title').textContent+=' · год отсутствует или расходится';
  $('cards').innerHTML=filtered.map(x=>{
  const red=/Пропуск|Дубль/.test(x.state)||/Дата поездки|Баланс|Ошибка |Связь с воронкой/.test(x.issue);
  const h=escape7,tag=x.status==='Сверено'?'done':red?'warn':'';
- return '<article><details data-id="'+h(x.id)+'" '+(opened===x.id?'open':'')+'><summary><div class="split"><b>'+h(x.no||'Без номера')+'</b><span class="tag '+tag+'">'+h(x.status)+'</span><span class="arrow">⌄</span></div><small>'+h(x.state)+' · Оплата '+h(x.paid)+' МСК</small><div class="reason">'+h(x.issue||'Нет расхождений по проверенным полям')+'</div></summary>'+
+ const draft=drafts.get(String(x.id)),conflict=draft&&draft.rev!==x.rev;
+ const lock=needsRead||busy||conflict?' disabled':'';
+ const baseNote=conflict?'<small>Данные изменились. Теперь на сервере: '+h(x.corrected||'номер не уточнён')+' · '+h(x.date||'дата не уточнена')+'. Скопируй свой ввод и сбрось его перед повторным изменением.</small>':'';
+ return '<article><details data-id="'+h(x.id)+'" '+(opened===String(x.id)?'open':'')+'><summary><div class="split"><b>'+h(x.no||'Без номера')+'</b><span class="tag '+tag+'">'+h(x.status)+'</span><span class="arrow">⌄</span></div><small>'+h(x.state)+' · Оплата '+h(x.paid)+' МСК</small><div class="reason">'+h(x.issue||'Нет расхождений по проверенным полям')+'</div></summary>'+
  '<div class="dates">'+[['Основная',x.main],['Черновик',x.draft],['Реестр',x.reg]].map(([s,v])=>'<div><small>'+s+'</small><b>'+h(v||'—')+'</b></div>').join('')+'</div>'+
- '<div class="edit"><label>Уточнённый номер<input class="num" maxlength="32" placeholder="Например, 900104" value="'+h(x.corrected)+'"></label><label>Уточнённая дата поездки<input type="date" min="2026-01-01" max="2027-12-31" value="'+h(x.date)+'"></label><button data-edit>Сохранить уточнения</button><small>Изменения попадут в «Решения». Исходный заказ останется без изменений.</small></div><small class="muted">ID '+h(x.id)+'</small><div class="tools">'+words.map(s=>'<button data-set="'+s+'" class="'+(s===x.status?'selected':'')+'" '+(busy||s===x.status?'disabled':'')+'>'+s+'</button>').join('')+'</div></details></article>';
+ '<div class="edit"><label>Уточнённый номер<input class="num" maxlength="32" placeholder="Например, 900104" value="'+h(draft?draft.no:x.corrected)+'"'+lock+'></label><label>Уточнённая дата поездки<input type="date" min="2026-01-01" max="2027-12-31" value="'+h(draft?draft.date:x.date)+'"'+lock+'></label>'+baseNote+'<button data-edit'+lock+'>Сохранить уточнения</button><button data-discard>Сбросить ввод</button><small>Изменения попадут в «Решения». Исходный заказ останется без изменений.</small></div><small class="muted">ID '+h(x.id)+'</small><div class="tools">'+words.map(s=>'<button data-set="'+s+'" class="'+(s===x.status?'selected':'')+'" '+(needsRead||busy||s===x.status?'disabled':'')+'>'+s+'</button>').join('')+'</div></details></article>';
  }).join('')||'<div class="empty">По этим условиям заказов нет. <button id="reset">Сбросить фильтры</button></div>';
 }
 async function run(action,params={}){
- if(busy)return;busy=true;hint(action==='sync'?'Идёт сверка…':['edit','status'].includes(action)?'Сохраняю…':'Читаю реестр…');$('sync').disabled=true;
+ if(busy)return;
+ if(action!=='list'&&needsRead)return hint('Сначала нажми «Перечитать».',true);
+ if((action==='sync'&&drafts.size)||(action==='status'&&drafts.has(String(params.id))))return hint('Сначала сохрани или сбрось уточнения.',true);
+ busy=true;writing=action!=='list';hint(action==='sync'?'Идёт сверка…':['edit','status'].includes(action)?'Сохраняю…':'Читаю реестр…');$('sync').disabled=true;$('reload').disabled=true;
+ root.querySelectorAll('.edit input,.edit button,.tools button[data-set]').forEach(b=>b.disabled=true);
  try{
   {
    const d=await request7({action,...params});
+   if(d&&d.error==='DENIED'){drafts.clear();current=null;$('cards').textContent='';$('counts').textContent='';$('total').textContent='';dirtyHint()}
    if(d.error||!Array.isArray(d.orders))throw Error(({STALE:'Данные поменялись. Перечитайте список.',WAIT:'Сверка уже запрошена. Повторите через 90 секунд.',DUP:'Номер уже есть у другого заказа.',INVALID:'Проверьте номер и дату.',DENIED:'Откройте мини-апп заново из Telegram под аккаунтом владельца.'})[d.error]||'Нет подтверждения. Перечитайте список.');
-   current=d;
+   current=d;needsRead=false;
+   if(action==='edit'||action==='list'){
+     for(const [id,draft] of drafts){
+       const x=byId(id);
+       if(x&&(x.corrected||'')===draft.no.trim().toUpperCase()&&(x.date||'')===draft.date)drafts.delete(id)
+     }
+   }
+   if(action==='edit'&&drafts.has(String(params.id)))throw Error('Сохранение ещё не подтверждено. Перечитай список.');
   }
   hint((current.lastOK?'':'Проверьте журнал авто. ')+current.notice,!current.lastOK);
- }catch(e){hint((e.message?.match(/[А-Яа-я]/)?e.message:'Не удалось подтвердить результат. Перечитайте список.')+(current?' На экране предыдущие данные.':''),true)}
- finally{busy=false;$('sync').disabled=false;render()}
+ }catch(e){needsRead=true;hint((e.message?.match(/[А-Яа-я]/)?e.message:'Не удалось подтвердить результат.')+(current?' Запись приостановлена. Нажми «Перечитать».':''),true)}
+ finally{busy=false;writing=false;$('sync').disabled=needsRead;$('reload').disabled=false;render()}
 }
 function confirmAction(text,fn){queued=fn;$('msg').textContent=text;$('confirm').showModal()}
 $('yes').onclick=()=>{$('confirm').close();const fire=queued;queued=null;if(fire)fire()};
@@ -213,20 +260,27 @@ $('sync').onclick=()=>demo?(current=null,run('list')):confirmAction('Обнов�
 $('reload').onclick=()=>run('list');
 root.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||busy||!current)return;
- if(b.dataset.mode){mode=b.dataset.mode;render()}
- if('state' in b.dataset){state=b.dataset.state;render()}
+ if(b.dataset.mode){mode=b.dataset.mode;if(mode==='issue'&&state==='Сверено')state='';render()}
+ if('state' in b.dataset){state=b.dataset.state;if(state==='Сверено'&&mode==='issue')mode='all';render()}
  if(b.id==='reset'){$('year').value='';$('scope').value='';$('q').value='';mode='all';state='';render()}
+ if('discard' in b.dataset){
+   const id=b.closest('details').dataset.id;
+   if(drafts.has(id)&&window.confirm('Сбросить введённые уточнения для этого заказа?')){drafts.delete(id);render()}
+   return;
+ }
+ if(needsRead&&('edit' in b.dataset||b.dataset.set))return hint('Сначала нажми «Перечитать».',true);
  if('edit' in b.dataset){
-   const card=b.closest('details'),x=current.orders.find(o=>o.id===card.dataset.id);
+   const card=b.closest('details'),x=byId(card.dataset.id);
    if(!x)return;
+   if(drafts.has(card.dataset.id)&&drafts.get(card.dataset.id).rev!==x.rev)return hint('Данные изменились. Сравни уточнения и сбрось прежний ввод.',true);
    const no=card.querySelector('.num').value.trim().toUpperCase(),field=card.querySelector('input[type=date]'),date=field.value;
    if(!field.reportValidity()||no&&!/^(ADM-\d{1,5}|\d{6}([_-][A-Z0-9]+)?)$/.test(no))return hint('Проверьте номер и дату.',true);
    if(no===(x.corrected||'')&&date===(x.date||''))return hint('Изменений нет.');
-   opened=x.id;
+   opened=String(x.id);
    confirmAction((demo?'Демо. ':'')+'Заказ '+(x.no||x.id)+' · номер '+(no||'без уточнения')+' · дата '+(date||'без уточнения')+'?',()=>run('edit',{id:x.id,rev:x.rev,no,date}));
  }
- if(b.dataset.set){const x=current.orders.find(x=>x.id===b.closest('details').dataset.id);if(!x)return;
-   opened=x.id;
+ if(b.dataset.set){const x=byId(b.closest('details').dataset.id);if(!x)return;
+   opened=String(x.id);
    confirmAction((demo?'Демо. ':'')+'Заказ '+(x.no||x.id)+' · отметить «'+b.dataset.set+'»?',()=>run('status',{id:x.id,rev:x.rev,status:b.dataset.set}));
  }
 });
@@ -349,7 +403,13 @@ function render(){if(!B)return;health(B.health);applyNav();
 function seg(){return '<div class="seg"><a data-lm="feed" class="'+(LM==='feed'?'on':'')+'">Лента событий</a><a data-lm="day" class="'+(LM==='day'?'on':'')+'">Отчёт за день</a></div>'}
 function bindSeg(){document.querySelectorAll('.seg a[data-lm]').forEach(function(a){a.onclick=function(){LM=a.dataset.lm;render()}})}
 document.querySelectorAll('nav a').forEach(function(a){a.onclick=function(){go(a.dataset.t)}});
-function go(t){cancelLiveQ();homePlanPending=null;if(t!=='set')SETD=null;PERO=false;TAB=t;document.querySelectorAll('nav a').forEach(function(a){a.classList.toggle('on',a.dataset.t===t)});window.scrollTo(0,0);
+function registryCanLeave(t){
+  var host=TAB==='reg'&&t!=='reg'&&$('#inline7');
+  if(!host||!host.canLeave||host.canLeave())return true;
+  toast('Реестр остаётся открыт. Дождись окончания записи или сохрани уточнения.');
+  return false;
+}
+function go(t){if(!registryCanLeave(t))return;cancelLiveQ();homePlanPending=null;if(t!=='set')SETD=null;PERO=false;TAB=t;document.querySelectorAll('nav a').forEach(function(a){a.classList.toggle('on',a.dataset.t===t)});window.scrollTo(0,0);
   if(TAB==='reg')openRegistry();else if(B)render();else loading()}
 function health(h){
   if(bundleError){$('#hl').innerHTML='<span class="dot bad"></span><span>Ошибка обновления'+(B?' · показаны прежние данные':'')+'</span>';return}
