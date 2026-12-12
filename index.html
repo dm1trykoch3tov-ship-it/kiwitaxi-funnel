@@ -141,6 +141,10 @@ input.dt,input.gin{padding-left:12px;background-image:none;margin:3px 0 0}
 .pdfb{width:100%;margin:0 0 12px}
 .ins{margin-top:10px;display:grid;gap:6px}.in{font-size:12px;line-height:1.4;padding:8px 10px;border-radius:10px}.in.bad{background:var(--rb);color:var(--rt)}.in.good{background:var(--gb);color:var(--gt)}
 .bt3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:12px}.bt3 button{font-size:12px;padding:10px 6px}
+.reg-entry{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);padding:12px 14px}
+.reg-entry svg{flex:none;color:var(--p)}.reg-entry small{display:block;font-size:12px;margin-top:3px;color:var(--mute);line-height:1.35}
+.reg-entry:focus-visible{outline:2px solid var(--p)}.reg-entry:active{background:var(--tint)}
+.reg-entry .reg-go{margin-left:auto;color:var(--p);font-size:21px}
 </style></head><body>
 <header><div class="brand"><div class="logo"><svg xmlns="http://www.w3.org/2000/svg" width="46" height="40" fill="none"><path fill="url(#kwlg)" d="M43.074.006H15.096v3.937h27.978z"/><path fill="#fff" d="M15.084 3.943c1.11 0 1.968-.878 1.968-1.968 0-1.101-.87-1.969-1.968-1.969a1.95 1.95 0 0 0-1.945 1.969c0 1.134.91 1.968 1.945 1.968m27.978 0c1.11 0 1.969-.878 1.969-1.968 0-1.101-.87-1.969-1.969-1.969a1.95 1.95 0 0 0-1.945 1.969c0 1.134.91 1.968 1.945 1.968M19.593 38.505v1.323h3.555v-13.78h-3.555v1.296c-.697-.765-2.137-1.46-3.858-1.46-3.883 0-6.944 2.874-6.944 7.055 0 4.198 3.08 7.054 6.944 7.054 1.76 0 3.198-.724 3.858-1.488m-7.303-5.566c0-2.368 1.64-3.748 3.693-3.748 2.029 0 3.583 1.393 3.583 3.748 0 2.319-1.588 3.748-3.582 3.748-2.023 0-3.694-1.423-3.694-3.748m32.428-6.889H41.43v13.778h3.288zM32.22 35.7l-2.873 4.128h-4.406l5.105-6.973-4.882-6.806h4.545l2.622 3.85 2.705-3.85h4.406l-4.88 6.694 5.076 7.085H35.12zM3.346 22.96v3.09h4.059v3.044h-4.06v5.184c0 1.708.995 2.423 2.61 2.423.59 0 1.212-.125 1.678-.466v3.199c-.59.342-1.49.559-2.733.559-3.075 0-4.877-1.864-4.877-5.063V22.96zM36.21 8.574l-2.903 8.298-2.877-8.298h-2.668l-2.902 8.298-2.877-8.298h-3.495l4.727 12.845h3.289l2.58-7.01 2.579 7.01h3.288l4.727-12.845zm8.508 0H41.43v12.845h3.288zm-27.978 0h-3.29v12.845h3.289zm-5.04 0-5.62 5.558 6.083 7.287H8.06l-4.138-5.14-.576.575v4.565H.023V3.943h3.323v8.814l4.252-4.183z"/><defs><linearGradient id="kwlg" x1="15.096" x2="43.074" y1="1.975" y2="1.975" gradientUnits="userSpaceOnUse"><stop stop-color="#00D2CD" stop-opacity="0"/><stop offset="1" stop-color="#00D2CD"/></linearGradient></defs></svg></div><div class="bt"><h1>Воронка аренд</h1><div class="sub">Chauffeur Hire · черновик</div></div><button class="thm" id="gear" aria-label="Настройки"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="thm" id="thm" aria-label="Тема"></button></div><div class="health" id="hl"><span class="dot"></span><span>Проверяю…</span></div></header>
 <main id="v"><div class="load"><div class="spin"></div>Загружаю…</div></main>
@@ -171,7 +175,11 @@ function toast(t){var e=$('#toast');e.textContent=t;e.style.display='block';clea
 var API='https://script.google.com/macros/s/AKfycbwkIRHqhhzXl-NiKxOHZ92iWz5hedgJdfH-syR1sbMG8fO-_aOg8jV5Aa7QwHopBjMI/exec';
 function call(a,arg){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({init:INIT,a:a,arg:arg==null?'':String(arg)})}).then(function(r){return r.json()}).then(function(d){if(d&&d.error)throw new Error(d.error);return d})}
 function loading(){$('#v').innerHTML='<div class="load"><div class="spin"></div>Загружаю…</div>'}
-function fail(e){$('#v').innerHTML='<div class="card"><div class="ct">Не получилось загрузить</div><div class="empty">'+esc(e&&e.message||e)+'</div></div>'}
+function fail(e){
+  var showRegistry=INIT&&TAB==='home';
+  $('#v').innerHTML='<div class="card"><div class="ct">Не получилось загрузить</div><div class="empty">'+esc(e&&e.message||e)+'</div></div>'+(showRegistry?registryEntry():'');
+  if(showRegistry)bindRegistry();
+}
 function start(){
   try{var w=window.Telegram&&Telegram.WebApp;if(w){w.ready();w.expand();applyTheme();INIT=w.initData||''}}catch(e){}
   if(!INIT){$('#v').innerHTML='<div class="card"><div class="ct">Откройте из Telegram</div><div class="empty">Мини-апп работает только через кнопку «Воронка» в вашем боте.</div></div>';$('#hl').innerHTML='<span class="dot bad"></span><span>Нет доступа</span>';return}
@@ -230,16 +238,31 @@ function attnAct(key,act){var a=B.home.attn,x=a.items.filter(function(i){return 
   a.items=a.items.filter(function(i){return i.key!==key});a.counts[x.type]=Math.max(0,(a.counts[x.type]||1)-1);a.hidden=(a.hidden||0)+1;renderHome(B.home);
   toast(act==='done'?'Убрал из списка':'Отложил до завтра');
   call('attn',JSON.stringify({key:key,act:act})).then(function(){try{localStorage.setItem('ma_b',JSON.stringify(B))}catch(e){}}).catch(function(e){toast('Не сохранилось: '+(e.message||e));loadBundle('bundle')})}
+function registryEntry(){
+  return '<a class="card reg-entry" id="registry" href="https://script.google.com/a/macros/kiwitaxi.com/s/AKfycbzBIBgGI3ageWMGnt4pufbu55xYhKhB_28mKyRKhqdOwTOZ3ohbNH4sLk0FtcwCQoZm/exec" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h4m-4 4 2 2 5-5"/></svg><span><b>Реестр аренд</b><small>Сверка оплат и решения · Вход через Google</small></span><span class="reg-go" aria-hidden="true">↗</span></a>';
+}
+function bindRegistry(){
+  var link=$('#registry');
+  if(link)link.onclick=function(e){
+    var tg=window.Telegram&&window.Telegram.WebApp;
+    if(!tg||!tg.openLink||!tg.initData)return;
+    try{tg.openLink(this.href);e.preventDefault()}catch(ignore){}
+  };
+}
 function renderHome(d){
   var h='<div class="btns"><button class="b1" id="bRef">Обновить из Intercom</button><button class="b2" id="bUn">Без ответа → в бот</button></div>';
+  h+=registryEntry();
   var k7=B.an&&B.an['7']&&B.an['7'].kpi;
   if(blk('money')&&k7)h+='<div class="hero" id="hero"><div class="big o"><b>'+(k7.com?'€'+num(k7.com):'€0')+'</b><span>комиссия за 7 дней</span></div><div class="big"><b>'+(k7.payN||0)+'</b><span>оплат · GMV '+(k7.gmv?'€'+num(k7.gmv):'—')+'</span></div></div>';
   if(blk('goals'))h+=goalsCard();
   if(blk('attn'))h+=attnCard(d.attn);
   if(blk('today'))h+='<div class="card"><div class="ct">Сегодня <small>'+esc(d.today.date)+'</small></div><div class="kpis">'+kpi(d.today.n,'новых заявок')+kpi(d.today.o,'офферов')+kpi(d.today.p,'оплат')+'</div></div>';
   if(blk('week')){h+='<div class="card"><div class="ct">7 дней</div><div class="kpis">'+kpi(d.week.n,'новых заявок')+kpi(d.week.o,'офферов')+kpi(d.week.p,'оплат')+'</div>';
-    var mx=Math.max.apply(null,d.spark.map(function(x){return x.n}).concat([1]));
-    h+='<div style="margin-top:14px;font-size:12px;color:var(--mute);margin-bottom:6px">Новые заявки по дням, 14 дней</div><div class="bars">'+d.spark.map(function(x,i){return '<div class="'+(i===d.spark.length-1?'today':'')+'"><em>'+(x.n||'')+'</em><i style="height:'+Math.round(x.n/mx*100)+'%"></i></div>'}).join('')+'</div><div class="bx"><span>'+esc(d.spark[0].d)+'</span><span>сегодня</span></div></div>'}
+    if(Array.isArray(d.spark)&&d.spark.length){
+      var mx=Math.max.apply(null,d.spark.map(function(x){return x.n}).concat([1]));
+      h+='<div style="margin-top:14px;font-size:12px;color:var(--mute);margin-bottom:6px">Новые заявки по дням, 14 дней</div><div class="bars">'+d.spark.map(function(x,i){return '<div class="'+(i===d.spark.length-1?'today':'')+'"><em>'+(x.n||'')+'</em><i style="height:'+Math.round(x.n/mx*100)+'%"></i></div>'}).join('')+'</div><div class="bx"><span>'+esc(d.spark[0].d)+'</span><span>сегодня</span></div>'
+    }
+    h+='</div>'}
   if(blk('unans')){h+='<div class="card"><div class="ct">Без ответа клиенту <small>дольше 60 мин, без ADM</small></div>';
     h+=d.unans.length?'<div class="list">'+d.unans.map(function(x){return '<div class="row"><div class="m"><div class="n">'+esc(x.b)+'</div><div class="d">'+esc(x.ch)+(x.link?' · <a class="lk" href="'+esc(x.link)+'" target="_blank">Intercom</a>':'')+'</div></div><span class="tag o">'+fmtMin(x.mins)+'</span></div>'}).join('')+'</div>':'<div class="empty">Всё отвечено 👍</div>';
     h+='</div>'}
@@ -247,6 +270,7 @@ function renderHome(d){
   if(blk('report'))h+='<div class="card"><div class="ct">Отчёт проверки <small>'+esc(d.report.at||'')+'</small></div>'+(d.report.text?'<div class="pre">'+esc(d.report.text)+'</div>':'<div class="empty">Первый отчёт придёт в 8:00</div>')+'</div>';
   if(d.errors)h+='<div class="card"><div class="ct">Ошибки загрузки за сутки <span class="tag r">'+d.errors+'</span></div><div class="empty">Подробности — в «Журнале», фильтр «Ошибки».</div></div>';
   $('#v').innerHTML=h;
+  bindRegistry();
   if($('#hero'))$('#hero').onclick=function(){if(S().tabs.an){PD.an='7';go('an')}};
   if($('#attn'))$('#attn').onclick=function(e){if(e.target.closest('a'))return;ATTO=!ATTO;renderHome(B.home)};
   document.querySelectorAll('[data-ak]').forEach(function(x){x.onclick=function(){attnAct(x.dataset.ak,x.dataset.aa)}});
