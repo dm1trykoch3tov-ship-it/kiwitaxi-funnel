@@ -364,13 +364,14 @@ function start(){
   document.addEventListener('visibilitychange',checkFreshness);
 }
 var bundleSeq=0,bundleError=false,bundleAt=0,bundlePending=false;
-function readOnlyCall(a){
+function readOnlyCall(a,arg){
   var timeout;
-  return Promise.race([call(a),new Promise(function(_,reject){timeout=setTimeout(function(){reject(Error('Сервер не ответил'))},45000)})])
+  return Promise.race([call(a,arg),new Promise(function(_,reject){timeout=setTimeout(function(){reject(Error('Сервер не ответил'))},45000)})])
     .finally(function(){clearTimeout(timeout)});
 }
 function setB(b){
   if(!b||!b.home)throw Error('Неполные данные');
+  ANC={}; // Custom periods belong to one accepted snapshot, never to a later bundle.
   bundleSeq++;bundlePending=false;homePlanPending=null;B=b;FRESH=true;bundleError=false;bundleAt=Date.now();render();
 }
 function loadBundle(a){
@@ -434,6 +435,12 @@ function go(t){if(!registryCanLeave(t))return;cancelLiveQ();homePlanPending=null
 function health(h){
   if(bundleError){$('#hl').innerHTML='<span class="dot bad"></span><span>Ошибка обновления'+(B?' · показаны прежние данные':'')+'</span>';return}
   if(!h){$('#hl').innerHTML='<span class="dot warn"></span><span>Нет данных о свежести</span>';return}var lv=h.level,tx=h.text;
+  if(lv==='bad'||lv==='error'){
+    $('#hl').innerHTML='<span class="dot bad"></span><span>'+esc(tx||'Ошибка синхронизации')+'</span>';return;
+  }
+  if(lv==='warn'&&(!h.ts||Date.now()-h.ts<=120*60000)){
+    $('#hl').innerHTML='<span class="dot warn"></span><span>'+esc(tx||(h.lag?'Догоняет Intercom':'Проверь обновление'))+'</span>';return;
+  }
   if(h.ts){var age=Math.max(0,Math.round((Date.now()-h.ts)/60000)),t=new Date(h.ts+3*3600e3),hm=('0'+t.getUTCHours()).slice(-2)+':'+('0'+t.getUTCMinutes()).slice(-2);
     lv=age>120?'bad':(h.lag||age>45)?'warn':'';
     tx=(lv==='bad'?'Обновления остановились · ':h.lag?'Догоняет Intercom · ':age>45?'Данные устаревают · ':'Работает · ')+'обновлено '+(age<60?age+' мин':Math.floor(age/60)+' ч '+(age%60)+' мин')+' назад ('+hm+' МСК)'}
@@ -455,12 +462,14 @@ function goalsCard(){var g=S().goals,m=B.an&&B.an.month&&B.an.month.kpi;if(!m)re
   return h+'</div>'}
 var ATTO=false;
 function attnCard(a){if(!a||!a.counts)return '';var tot=0,L=a.labels||{};Object.keys(a.counts).forEach(function(k){tot+=a.counts[k]});
-  var h='<div class="card at" id="attn"><div class="ct">Требует внимания<span class="tag '+(tot?'o':'g')+'" style="margin-left:auto">'+(tot?tot:'всё ок')+'</span>'+(tot?'<span class="chev'+(ATTO?' up':'')+'">›</span>':'')+'</div>';
-  if(!tot)return h+'<div class="empty">Ничего подозрительного не нашёл</div></div>';
+  var hidden=Number(a.hidden)>0?Number(a.hidden):0;
+  var h='<div class="card at" id="attn"><div class="ct">Требует внимания<span class="tag '+(tot||hidden?'o':'g')+'" style="margin-left:auto">'+(tot||(!hidden?'всё ок':'скрыто: '+hidden))+'</span>'+(tot?'<span class="chev'+(ATTO?' up':'')+'">›</span>':'')+'</div>';
+  if(hidden)h+='<div class="note">'+(tot?'Скрыто: '+hidden+' · ':'')+'<button type="button" class="b2" id="attReset">Вернуть скрытые</button></div>';
+  if(!tot)return h+(hidden?'':'<div class="empty">Ничего подозрительного не нашёл</div>')+'</div>';
   if(!ATTO)return h+'<div class="more2" style="margin-top:0">Нажми, чтобы посмотреть</div></div>';
   Object.keys(L).forEach(function(k){if(!a.counts[k])return;var it=a.items.filter(function(x){return x.type===k});
     h+='<div class="ag"><div class="agh">'+esc(L[k])+' · '+a.counts[k]+'</div>'+it.map(function(x){return '<div class="row"><div class="m"><div class="n">'+esc(x.b)+'</div><div class="d">'+esc(x.why)+'</div>'+(x.key?'<div class="aa"><a data-ak="'+esc(x.key)+'" data-aa="snooze">Отложить на день</a><a data-ak="'+esc(x.key)+'" data-aa="done">Разобрался</a></div>':'')+'</div>'+(x.link&&/^https:\/\//.test(x.link)?'<a class="lk" href="'+esc(x.link)+'" target="_blank">Intercom</a>':'')+'</div>'}).join('')+(a.counts[k]>it.length?'<div class="empty">и ещё '+(a.counts[k]-it.length)+'</div>':'')+'</div>'});
-  if(a.hidden)h+='<div class="note">Скрыто тобой: '+a.hidden+' · <a class="lk" id="attReset">вернуть все</a></div>';
+
   return h+'</div>'}
 function attnAct(key,act){var a=B.home.attn,x=a.items.filter(function(i){return i.key===key})[0];if(!x)return;
   a.items=a.items.filter(function(i){return i.key!==key});a.counts[x.type]=Math.max(0,(a.counts[x.type]||1)-1);a.hidden=(a.hidden||0)+1;renderHome(B.home);
@@ -521,7 +530,7 @@ function renderHome(d){
   $('#v').innerHTML=h;
   bindRegistry();
   if($('#hero'))$('#hero').onclick=function(){if(S().tabs.an){PD.an='7';go('an')}};
-  if($('#attn'))$('#attn').onclick=function(e){if(e.target.closest('a'))return;ATTO=!ATTO;renderHome(B.home)};
+  if($('#attn'))$('#attn').onclick=function(e){if(e.target.closest('a,button'))return;ATTO=!ATTO;renderHome(B.home)};
   document.querySelectorAll('[data-ak]').forEach(function(x){x.onclick=function(){attnAct(x.dataset.ak,x.dataset.aa)}});
   if($('#attReset'))$('#attReset').onclick=function(){call('attn',JSON.stringify({act:'reset'})).then(function(){toast('Вернул скрытые');return loadBundle('bundle')}).catch(function(e){toast('Ошибка: '+(e.message||e))})};
   if($('#toSet'))$('#toSet').onclick=function(){go('set')};
@@ -672,10 +681,57 @@ function dailyChart(rows){
   return s+'</svg><div class="legend"><span><i style="background:var(--p2)"></i>заявки</span><span><i style="background:var(--teal)"></i>офферы</span></div>';
 }
 function kpd(v,l,d){return '<div class="kpi"><b>'+esc(v)+'</b><span>'+esc(l)+'</span>'+(d||'')+'</div>'}
-function anData(){var p=PD.an;if(p!=='c')return B.an[p]||B.an['30'];var c=PC.an,key='c:'+c.f+':'+c.t;return ANC[key]||key}
-function renderAn(){var d=anData();
-  if(typeof d==='string'){var key=d;$('#v').innerHTML=perBar('an')+'<div class="load"><div class="spin"></div>Считаю за '+fmtD(PC.an.f)+' – '+fmtD(PC.an.t)+'…</div>';bindPer('an',renderAn);
-    if(!ANC['_'+key]){ANC['_'+key]=1;call('analytics',key).then(function(a){ANC[key]=a;if(TAB==='an'&&PD.an==='c')renderAn()}).catch(function(e){delete ANC['_'+key];toast('Ошибка: '+(e.message||e))})}return}
+function anKey(){
+  var c=PC.an;
+  if(PD.an!=='c')return PD.an;
+  return c&&c.f&&c.t?'c:'+c.f+':'+c.t:'';
+}
+function anFailure(key,msg){
+  $('#v').innerHTML=perBar('an')+'<div class="card"><div class="empty" role="alert">'+esc(msg)+'</div>'+
+    (key?'<button type="button" class="b2" id="anRetry">Повторить</button>':'')+'</div>';
+  bindPer('an',renderAn);
+  var btn=$('#anRetry');
+  if(btn)btn.onclick=function(){
+    if(btn.disabled||TAB!=='an'||anKey()!==key)return;
+    btn.disabled=true;btn.textContent='Проверяю…';
+    if(PD.an==='c'){delete ANC[key];renderAn();return}
+    loadBundle('bundle').then(function(){
+      if(TAB==='an'&&anKey()===key&&$('#anRetry')===btn)anFailure(key,'Не удалось обновить данные за выбранный период.');
+    });
+  };
+}
+function renderAn(){
+  var key=anKey(),cache=ANC,d;
+  if(!key)return anFailure(key,'Выберите обе даты периода.');
+  if(PD.an!=='c')d=B.an&&B.an[key];
+  else{
+    var entry=cache[key];
+    if(!entry||entry.pending){
+      $('#v').innerHTML=perBar('an')+'<div class="load" role="status"><div class="spin"></div>Считаю за '+fmtD(PC.an.f)+' – '+fmtD(PC.an.t)+'…</div>';
+      bindPer('an',renderAn);
+      if(entry)return;
+      entry=cache[key]={pending:true};
+      function finish(data,failed){
+        if(cache!==ANC||entry!==cache[key])return;
+        cache[key]={data:data,failed:failed};
+        if(TAB!=='an'||anKey()!==key)return;
+        var f=$('#cf'),t=$('#ct'),from=f&&f.value,to=t&&t.value;
+        renderAn();
+        if(f&&t&&$('#cf')&&$('#ct')){$('#cf').value=from;$('#ct').value=to}
+      }
+      readOnlyCall('analytics',key).then(function(a){finish(a,false)},function(){finish(null,true)});
+      return;
+    }
+    if(entry.failed)return anFailure(key,'Не удалось получить отчёт за указанные даты. Попробуйте ещё раз.');
+    d=entry.data;
+  }
+  if(!d||!d.kpi||typeof d.kpi!=='object')return anFailure(key,'Нет отчёта за выбранный период.');
+  try{renderAnReport(d)}catch(e){anFailure(key,'Отчёт за выбранный период неполный.')}
+}
+function renderAnReport(d){
+
+
+
   var k=d.kpi,q=d.prev||{},cmp=!!d.prev;
   var h=perBar('an')+'<button class="b2 pdfb" id="pdf">📄 PDF за этот период — в бот</button>';
   h+='<div class="card"><div class="ct">Деньги <small>оплаты за '+esc(d.range)+'</small></div><div class="k4">';
