@@ -50,7 +50,7 @@ button:disabled{opacity:.55}
 .bx{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:5px}
 .tr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 nav{position:fixed;bottom:calc(8px + env(safe-area-inset-bottom));left:10px;right:10px;background:var(--nav);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;display:flex;gap:2px;padding:6px;box-shadow:0 8px 28px rgba(30,15,70,.14);z-index:5}
-nav a{flex:1;text-align:center;font-size:10.5px;color:var(--mute);padding:6px 0 5px;text-decoration:none;border-radius:14px;cursor:pointer}
+nav a{flex:1;min-width:0;text-align:center;font-size:clamp(8px,2.45vw,10.5px);color:var(--mute);padding:6px 0 5px;text-decoration:none;border-radius:14px;cursor:pointer}
 nav a.on{color:#fff;background:linear-gradient(135deg,var(--pb),#7B4FE0);font-weight:600}
 nav svg{display:block;margin:0 auto 2px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:0 0 8px;margin-bottom:4px;scrollbar-width:none}
@@ -145,7 +145,95 @@ input.dt,input.gin{padding-left:12px;background-image:none;margin:3px 0 0}
 .reg-entry svg{flex:none;color:var(--p)}.reg-entry small{display:block;font-size:12px;margin-top:3px;color:var(--mute);line-height:1.35}
 .reg-entry:focus-visible{outline:2px solid var(--p)}.reg-entry:active{background:var(--tint)}
 .reg-entry .reg-go{margin-left:auto;color:var(--p);font-size:21px}
-</style></head><body>
+</style><script>
+window.mountRegistry7=function(container,init){
+ if(container.querySelector('#inline7'))return;
+ container.innerHTML='<section id="inline7"></section>';
+ const root=container.firstChild.attachShadow({mode:'open'});
+ root.innerHTML="<style>\n*{box-sizing:border-box}:host{display:block;--bg:#f4f1fa;--panel:white;--ink:#231d38;--faint:#68617c;--border:#e7e2f0;--active:#5a2ec0;--tint:#f0ebfd;--danger:#ab3041;--red:#ffebed;--ok:#006e64;--green:#dbf7f2;margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,-apple-system,BlinkMacSystemFont,Arial,sans-serif}\n:host-context([data-theme=dark]){display:block;--bg:#151325;--panel:#211e36;--ink:#f3f0fc;--faint:#bdb6ce;--border:#403955;--active:#c7b5ff;--tint:#392b58;--danger:#ffacb6;--red:#522635;--ok:#87e4d9;--green:#153c3d}\nmain{margin:auto;max-width:780px;padding:16px 15px 48px}header{border-radius:23px;background:linear-gradient(120deg,#341479,#6230cc 65%,#784ce1);border-bottom:5px solid #00bdb8;color:white;padding:22px 22px 18px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px}.small,small{font-size:12px}.small{letter-spacing:1.5px;text-transform:uppercase;font-weight:700;color:#c9fff7}\nh1,h2,b{font-family:Manrope,Inter,-apple-system,Arial,sans-serif}h1{font-size:29px;line-height:1.14;margin:6px 0}h2{font-size:19px;margin:0}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer;border:0;border-radius:12px;background:var(--tint);color:var(--active);padding:11px 14px;font-weight:600}button:disabled{opacity:.55;cursor:wait}button:hover{filter:brightness(.96)}:focus-visible{outline:3px solid #00bdb8;outline-offset:2px}header button{background:#ffffff26;color:#fff}#when{display:block;grid-column:1/-1;color:#f5efff}\n#notice{padding:10px 5px;color:var(--faint);font-size:13px}#notice.error{color:var(--danger)}#counts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.metric{text-align:left;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:14px 12px;min-width:0;color:var(--faint);font-weight:500;font-size:13px}.metric b{display:block;font-size:27px;line-height:1.3;color:var(--ink)}.metric.attn b{color:var(--danger)}.metric.selected{border-color:var(--active);box-shadow:inset 0 0 0 1px var(--active)}\n#bar,.split{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}#bar{margin:20px 0 13px}#q,select{border:1px solid var(--border);padding:12px;background:var(--panel);border-radius:13px;min-width:0}#q{flex:1 1 180px;font-size:16px}select{font-size:14px}.switch{display:flex;overflow:auto;gap:6px;padding:5px 0;margin-bottom:10px}.switch button{font-size:13px;white-space:nowrap;background:transparent;color:var(--faint);padding:8px 13px}.switch button.selected{background:var(--active);color:var(--panel)}\narticle,.empty{padding:16px 17px;background:var(--panel);border-radius:18px;border:1px solid var(--border);margin:10px 0}details summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}summary b{font-size:18px}summary small,.muted{color:var(--faint)}summary small{display:block;margin-top:5px}summary .arrow{color:var(--active);font-size:14px}details[open] .arrow{transform:rotate(180deg)}\n.tag{font-size:12px;padding:4px 9px;background:var(--tint);color:var(--active);border-radius:8px;font-weight:600}.warn{color:var(--danger);background:var(--red)}.done{color:var(--ok);background:var(--green)}.reason{margin:9px 0 0;font-size:14px}.dates{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0;padding:12px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}.dates small{display:block;color:var(--faint)}.dates b{font-size:14px}.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tools button{flex:1;font-size:14px;min-height:44px}.tools .selected{background:var(--active);color:var(--panel)}footer{font-size:13px;color:var(--faint);padding:18px 4px}dialog{background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:20px;max-width:min(94%,430px)}dialog::backdrop{background:#17102999}\n@media(max-width:520px){main{padding:10px}h1{font-size:24px}header{padding:18px 14px}#counts{grid-template-columns:1fr 1fr}.metric{padding:10px 14px}.metric b{font-size:23px}.dates b{font-size:13px}.tools button{padding:8px}.split{gap:6px}#q{flex-basis:100%}}\na {color:var(--active,#6136be);font-size:14px;display:inline-block;padding:10px 0;margin-bottom:6px}.edit{padding:14px 0;display:grid;gap:10px}.edit label{display:grid;gap:4px;font-size:13px}.edit input{background:var(--bg);border:1px solid var(--border);border-radius:10px;width:100%;min-width:0;padding:10px;font-size:16px}article{overflow-wrap:anywhere}main{padding:4px 0 72px}.dates{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:370px){.dates{grid-template-columns:1fr}.dates small{display:inline-block;width:45%}header{grid-template-columns:1fr}}</style><main>\n<header><div><div class=\"small\">Kiwitaxi / Chauffeur Hire</div><h1>Реестр аренд</h1></div><button id=\"sync\" hidden>Сверить</button><small id=\"when\"></small></header>\n<div class=\"split\"><div id=\"notice\" aria-live=\"polite\">Загрузка…</div><button id=\"reload\">Перечитать</button></div>\n<section id=\"counts\" aria-label=\"Фильтры по оплатам\"></section>\n<div id=\"bar\"><input type=\"search\" placeholder=\"Номер заказа, ID или причина\" aria-label=\"Найти заказ\" id=\"q\"><select id=\"scope\" aria-label=\"Период\"><option value=\"Период\">С 10.11.2026</option><option value=\"Ранние\">Ранние оплаты</option><option value=\"\">Весь список</option></select><select id=\"year\" aria-label=\"Год поездки\"><option value=\"\">Все годы</option><option>2026</option><option>2027</option><option value=\"?\">Год неясен</option></select></div>\n<div class=\"split\"><h2 id=\"title\">Очередь</h2><small id=\"total\"></small></div>\n<div class=\"switch\" id=\"statuses\"></div><section id=\"cards\"></section>\n<footer>Время оплаты — МСК. Начало поездки — местная дата. Решение фиксирует только ход проверки. Исходные суммы, даты и бронирования остаются без изменений.</footer>\n<dialog id=\"confirm\"><h2>Подтвердите действие</h2><p id=\"msg\"></p><div class=\"tools\"><button id=\"back\">Отмена</button><button id=\"yes\" class=\"selected\">Подтвердить</button></div></dialog></main>";
+const demo=false;
+async function request7(p){
+ const url="https://script.google.com/macros/s/AKfycbzoLzAcSbfzDW5-1N9nHH3abDGEw2wf2YEzSuye84qbQvW8xhZMhiarmxmKcyIKCrTn/exec";
+ if(!url||!init)throw Error('Реестр не подключён. Остальные разделы доступны.');
+ const c=new AbortController(),timer=setTimeout(()=>c.abort(),120000);
+ try{
+ const r=await fetch(url,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',body:JSON.stringify({...p,init}),signal:c.signal});
+ if(!r.ok)throw Error();
+ return await r.json();
+ }finally{clearTimeout(timer)}
+}
+
+const $=s=>root.getElementById(s);
+const words=['К разбору','В работе','Сверено'];
+let current=null,mode='issue',state='',busy=false,opened='',queued=null;
+const escape7=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+function selectOrders(orders,group,mode,state,search){
+ const q=search.trim().toLowerCase();
+ const y=$('year').value;
+ function matches(x){const years=new Set([x.main,x.draft,x.reg,x.date].map(v=>String(v||'').match(/\b202[67]\b/)?.[0]).filter(Boolean));return !y||(y==='?'?years.size!==1:years.has(y))}
+ return orders.filter(x=>matches(x)&&(!group||x.scope===group)&&(!state||state===x.status)&&
+ (mode==='all'||mode==='registry'&&x.state==='В реестре'||mode==='missing'&&['Дубль','Пропуск'].includes(x.state)||mode==='issue'&&x.issue)&&
+ [x.id,x.issue,x.corrected,x.no,x.state,x.main,x.draft].join(' ').toLowerCase().includes(q));
+}
+function hint(s,err=false){$('notice').textContent=s;$('notice').className=err?'error':''}
+function render(){
+ if(!current)return;
+ const scope=$('scope').value,all=current.orders;
+ $('when').textContent=demo?'ДЕМОВЕРСИЯ  /  БЕЗ ПОДКЛЮЧЕНИЯ':'Сверка '+current.at+' · Белград';
+ $('counts').innerHTML=[['all','ID с оплатой'],['registry','В реестре'],['missing','Пропуск / дубль'],['issue','На разбор']].map(([k,title])=>'<button class="metric '+(k===mode?'selected ':'')+(k==='missing'?'attn':'')+'" data-mode="'+k+'"><b>'+selectOrders(all,scope,k,'','').length+'</b>'+title+'</button>').join('');
+ $('statuses').innerHTML=['',...words].map(s=>'<button data-state="'+s+'" class="'+(state===s?'selected':'')+'">'+(s||'Все статусы')+'</button>').join('');
+ const filtered=selectOrders(all,scope,mode,state,$('q').value);
+ $('title').textContent=({all:'Все оплаты',registry:'В реестре',missing:'Пропуски и дубли',issue:'Требуют внимания'})[mode];
+ $('total').textContent='Найдено  '+filtered.length;
+ $('cards').innerHTML=filtered.map(x=>{
+ const red=/Пропуск|Дубль/.test(x.state)||/Дата поездки|Баланс|Ошибка |Связь с воронкой/.test(x.issue);
+ const h=escape7,tag=x.status==='Сверено'?'done':red?'warn':'';
+ return '<article><details data-id="'+h(x.id)+'" '+(opened===x.id?'open':'')+'><summary><div class="split"><b>'+h(x.no||'Без номера')+'</b><span class="tag '+tag+'">'+h(x.status)+'</span><span class="arrow">⌄</span></div><small>'+h(x.state)+' · Оплата '+h(x.paid)+' МСК</small><div class="reason">'+h(x.issue||'Нет расхождений по проверенным полям')+'</div></summary>'+
+ '<div class="dates">'+[['Основная',x.main],['Черновик',x.draft],['Реестр',x.reg]].map(([s,v])=>'<div><small>'+s+'</small><b>'+h(v||'—')+'</b></div>').join('')+'</div>'+
+ '<div class="edit"><label>Уточнённый номер<input class="num" maxlength="32" placeholder="Например, 900104" value="'+h(x.corrected)+'"></label><label>Уточнённая дата поездки<input type="date" min="2026-01-01" max="2027-12-31" value="'+h(x.date)+'"></label><button data-edit>Сохранить уточнения</button><small>Изменения попадут в «Решения». Исходный заказ останется без изменений.</small></div><small class="muted">ID '+h(x.id)+'</small><div class="tools">'+words.map(s=>'<button data-set="'+s+'" class="'+(s===x.status?'selected':'')+'" '+(busy||s===x.status?'disabled':'')+'>'+s+'</button>').join('')+'</div></details></article>';
+ }).join('')||'<div class="empty">По этим условиям заказов нет. <button id="reset">Сбросить фильтры</button></div>';
+}
+async function run(action,params={}){
+ if(busy)return;busy=true;hint(action==='sync'?'Идёт сверка…':['edit','status'].includes(action)?'Сохраняю…':'Читаю реестр…');$('sync').disabled=true;
+ try{
+  {
+   const d=await request7({action,...params});
+   if(d.error||!Array.isArray(d.orders))throw Error(({STALE:'Данные поменялись. Перечитайте список.',WAIT:'Сверка уже запрошена. Повторите через 90 секунд.',DUP:'Номер уже есть у другого заказа.',INVALID:'Проверьте номер и дату.',DENIED:'Откройте мини-апп заново из Telegram под аккаунтом владельца.'})[d.error]||'Нет подтверждения. Перечитайте список.');
+   current=d;
+  }
+  hint((current.lastOK?'':'Проверьте журнал авто. ')+current.notice,!current.lastOK);
+ }catch(e){hint((e.message?.match(/[А-Яа-я]/)?e.message:'Не удалось подтвердить результат. Перечитайте список.')+(current?' На экране предыдущие данные.':''),true)}
+ finally{busy=false;$('sync').disabled=false;render()}
+}
+function confirmAction(text,fn){queued=fn;$('msg').textContent=text;$('confirm').showModal()}
+$('yes').onclick=()=>{$('confirm').close();const fire=queued;queued=null;if(fire)fire()};
+$('back').onclick=()=>{queued=null;$('confirm').close()};
+$('year').onchange=render;$('q').oninput=render;$('scope').onchange=render;
+$('sync').onclick=()=>demo?(current=null,run('list')):confirmAction('Обновить контрольные вкладки по данным воронки?',()=>run('sync'));
+$('reload').onclick=()=>run('list');
+root.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||busy||!current)return;
+ if(b.dataset.mode){mode=b.dataset.mode;render()}
+ if('state' in b.dataset){state=b.dataset.state;render()}
+ if(b.id==='reset'){$('year').value='';$('scope').value='';$('q').value='';mode='all';state='';render()}
+ if('edit' in b.dataset){
+   const card=b.closest('details'),x=current.orders.find(o=>o.id===card.dataset.id);
+   if(!x)return;
+   const no=card.querySelector('.num').value.trim().toUpperCase(),field=card.querySelector('input[type=date]'),date=field.value;
+   if(!field.reportValidity()||no&&!/^(ADM-\d{1,5}|\d{6}([_-][A-Z0-9]+)?)$/.test(no))return hint('Проверьте номер и дату.',true);
+   if(no===(x.corrected||'')&&date===(x.date||''))return hint('Изменений нет.');
+   opened=x.id;
+   confirmAction((demo?'Демо. ':'')+'Заказ '+(x.no||x.id)+' · номер '+(no||'без уточнения')+' · дата '+(date||'без уточнения')+'?',()=>run('edit',{id:x.id,rev:x.rev,no,date}));
+ }
+ if(b.dataset.set){const x=current.orders.find(x=>x.id===b.closest('details').dataset.id);if(!x)return;
+   opened=x.id;
+   confirmAction((demo?'Демо. ':'')+'Заказ '+(x.no||x.id)+' · отметить «'+b.dataset.set+'»?',()=>run('status',{id:x.id,rev:x.rev,status:b.dataset.set}));
+ }
+});
+$('sync').hidden=false;if(demo){$('sync').textContent='Сбросить';$('reload').hidden=true}
+run('list');
+};
+</script></head><body>
 <header><div class="brand"><div class="logo"><svg xmlns="http://www.w3.org/2000/svg" width="46" height="40" fill="none"><path fill="url(#kwlg)" d="M43.074.006H15.096v3.937h27.978z"/><path fill="#fff" d="M15.084 3.943c1.11 0 1.968-.878 1.968-1.968 0-1.101-.87-1.969-1.968-1.969a1.95 1.95 0 0 0-1.945 1.969c0 1.134.91 1.968 1.945 1.968m27.978 0c1.11 0 1.969-.878 1.969-1.968 0-1.101-.87-1.969-1.969-1.969a1.95 1.95 0 0 0-1.945 1.969c0 1.134.91 1.968 1.945 1.968M19.593 38.505v1.323h3.555v-13.78h-3.555v1.296c-.697-.765-2.137-1.46-3.858-1.46-3.883 0-6.944 2.874-6.944 7.055 0 4.198 3.08 7.054 6.944 7.054 1.76 0 3.198-.724 3.858-1.488m-7.303-5.566c0-2.368 1.64-3.748 3.693-3.748 2.029 0 3.583 1.393 3.583 3.748 0 2.319-1.588 3.748-3.582 3.748-2.023 0-3.694-1.423-3.694-3.748m32.428-6.889H41.43v13.778h3.288zM32.22 35.7l-2.873 4.128h-4.406l5.105-6.973-4.882-6.806h4.545l2.622 3.85 2.705-3.85h4.406l-4.88 6.694 5.076 7.085H35.12zM3.346 22.96v3.09h4.059v3.044h-4.06v5.184c0 1.708.995 2.423 2.61 2.423.59 0 1.212-.125 1.678-.466v3.199c-.59.342-1.49.559-2.733.559-3.075 0-4.877-1.864-4.877-5.063V22.96zM36.21 8.574l-2.903 8.298-2.877-8.298h-2.668l-2.902 8.298-2.877-8.298h-3.495l4.727 12.845h3.289l2.58-7.01 2.579 7.01h3.288l4.727-12.845zm8.508 0H41.43v12.845h3.288zm-27.978 0h-3.29v12.845h3.289zm-5.04 0-5.62 5.558 6.083 7.287H8.06l-4.138-5.14-.576.575v4.565H.023V3.943h3.323v8.814l4.252-4.183z"/><defs><linearGradient id="kwlg" x1="15.096" x2="43.074" y1="1.975" y2="1.975" gradientUnits="userSpaceOnUse"><stop stop-color="#00D2CD" stop-opacity="0"/><stop offset="1" stop-color="#00D2CD"/></linearGradient></defs></svg></div><div class="bt"><h1>Воронка аренд</h1><div class="sub">Chauffeur Hire · черновик</div></div><button class="thm" id="gear" aria-label="Настройки"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="thm" id="thm" aria-label="Тема"></button></div><div class="health" id="hl"><span class="dot"></span><span>Проверяю…</span></div></header>
 <main id="v"><div class="load"><div class="spin"></div>Загружаю…</div></main>
 <nav id="nav">
@@ -153,6 +241,7 @@ input.dt,input.gin{padding-left:12px;background-image:none;margin:3px 0 0}
 <a data-t="an"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Аналитика</a>
 <a data-t="req"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Заявки</a>
 <a data-t="pr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Цены</a>
+<a data-t="reg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h4m-4 4 2 2 5-5"/></svg>Реестр</a>
 <a data-t="log"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Журнал</a>
 </nav>
 <div class="toast" id="toast"></div>
@@ -190,9 +279,9 @@ function start(){
   setInterval(function(){if(B)health(B.health)},60000);
 }
 function setB(b){B=b;FRESH=true;try{localStorage.setItem('ma_b',JSON.stringify(b))}catch(e){}render()}
-function loadBundle(a){return call(a).then(setB).catch(function(e){if(!B)fail(e);else{FRESH=true;health(B.health);toast('Не удалось обновить: '+(e.message||e))}})}
+function loadBundle(a){return call(a).then(setB).catch(function(e){if(TAB==='reg')return;if(!B)fail(e);else{FRESH=true;health(B.health);toast('Не удалось обновить: '+(e.message||e))}})}
 function render(){if(!B)return;health(B.health);applyNav();
-  if(TAB==='home')renderHome(B.home);
+  if(TAB==='reg')openRegistry();else if(TAB==='home')renderHome(B.home);
   else if(TAB==='an')renderAn();
   else if(TAB==='set')renderSet();
   else if(TAB==='req')renderReq();
@@ -204,7 +293,7 @@ function seg(){return '<div class="seg"><a data-lm="feed" class="'+(LM==='feed'?
 function bindSeg(){document.querySelectorAll('.seg a[data-lm]').forEach(function(a){a.onclick=function(){LM=a.dataset.lm;render()}})}
 document.querySelectorAll('nav a').forEach(function(a){a.onclick=function(){go(a.dataset.t)}});
 function go(t){if(t!=='set')SETD=null;PERO=false;TAB=t;document.querySelectorAll('nav a').forEach(function(a){a.classList.toggle('on',a.dataset.t===t)});window.scrollTo(0,0);
-  if(B)render();else loading()}
+  if(TAB==='reg')openRegistry();else if(B)render();else loading()}
 function health(h){if(!h)return;var lv=h.level,tx=h.text;
   if(h.ts){var age=Math.max(0,Math.round((Date.now()-h.ts)/60000)),t=new Date(h.ts+3*3600e3),hm=('0'+t.getUTCHours()).slice(-2)+':'+('0'+t.getUTCMinutes()).slice(-2);
     lv=age>120?'bad':(h.lag||age>45)?'warn':'';
@@ -238,17 +327,9 @@ function attnAct(key,act){var a=B.home.attn,x=a.items.filter(function(i){return 
   a.items=a.items.filter(function(i){return i.key!==key});a.counts[x.type]=Math.max(0,(a.counts[x.type]||1)-1);a.hidden=(a.hidden||0)+1;renderHome(B.home);
   toast(act==='done'?'Убрал из списка':'Отложил до завтра');
   call('attn',JSON.stringify({key:key,act:act})).then(function(){try{localStorage.setItem('ma_b',JSON.stringify(B))}catch(e){}}).catch(function(e){toast('Не сохранилось: '+(e.message||e));loadBundle('bundle')})}
-function registryEntry(){
-  return '<a class="card reg-entry" id="registry" href="https://script.google.com/a/macros/kiwitaxi.com/s/AKfycbzBIBgGI3ageWMGnt4pufbu55xYhKhB_28mKyRKhqdOwTOZ3ohbNH4sLk0FtcwCQoZm/exec" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h4m-4 4 2 2 5-5"/></svg><span><b>Реестр аренд</b><small>Сверка оплат и решения · Вход через Google</small></span><span class="reg-go" aria-hidden="true">↗</span></a>';
-}
-function bindRegistry(){
-  var link=$('#registry');
-  if(link)link.onclick=function(e){
-    var tg=window.Telegram&&window.Telegram.WebApp;
-    if(!tg||!tg.openLink||!tg.initData)return;
-    try{tg.openLink(this.href);e.preventDefault()}catch(ignore){}
-  };
-}
+function registryEntry(){return '<button type="button" class="card reg-entry" id="registry" style="width:100%;text-align:left"><span><b>Реестр аренд</b><small>Сверка оплат и решения</small></span><span class="reg-go">›</span></button>'}
+function bindRegistry(){var b=$('#registry');if(b)b.onclick=function(){go('reg')}}
+function openRegistry(){try{window.mountRegistry7($('#v'),INIT)}catch(e){$('#v').textContent='Реестр недоступен. Остальные разделы доступны.'}}
 function renderHome(d){
   var h='<div class="btns"><button class="b1" id="bRef">Обновить из Intercom</button><button class="b2" id="bUn">Без ответа → в бот</button></div>';
   h+=registryEntry();
