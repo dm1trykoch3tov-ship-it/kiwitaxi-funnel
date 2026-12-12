@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><title>Воронка · Kiwitaxi</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<!doctype html><html><head><meta charset="utf-8"><title>Воронка · Kiwitaxi</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
 <script>try{var _t=localStorage.getItem('ma_theme');if(!_t||_t==='auto')_t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',_t)}catch(e){}</script>
@@ -50,7 +50,7 @@ button:disabled{opacity:.55}
 .bx{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:5px}
 .tr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 nav{position:fixed;bottom:calc(8px + env(safe-area-inset-bottom));left:10px;right:10px;background:var(--nav);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;display:flex;gap:2px;padding:6px;box-shadow:0 8px 28px rgba(30,15,70,.14);z-index:5}
-nav a{flex:1;min-width:0;text-align:center;font-size:clamp(8px,2.45vw,10.5px);color:var(--mute);padding:6px 0 5px;text-decoration:none;border-radius:14px;cursor:pointer}
+nav a{flex:1 0 auto;min-width:44px;min-height:46px;text-align:center;white-space:nowrap;font-size:clamp(11px,2.65vw,12px);color:var(--mute);padding:6px 0 5px;text-decoration:none;border-radius:14px;cursor:pointer}
 nav a.on{color:#fff;background:linear-gradient(135deg,var(--pb),#7B4FE0);font-weight:600}
 nav svg{display:block;margin:0 auto 2px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:0 0 8px;margin-bottom:4px;scrollbar-width:none}
@@ -145,6 +145,22 @@ input.dt,input.gin{padding-left:12px;background-image:none;margin:3px 0 0}
 .reg-entry svg{flex:none;color:var(--p)}.reg-entry small{display:block;font-size:12px;margin-top:3px;color:var(--mute);line-height:1.35}
 .reg-entry:focus-visible{outline:2px solid var(--p)}.reg-entry:active{background:var(--tint)}
 .reg-entry .reg-go{margin-left:auto;color:var(--p);font-size:21px}
+nav{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+nav a:focus-visible,.day-table:focus-visible{outline:2px solid var(--p);outline-offset:-2px}
+main{padding-bottom:calc(102px + env(safe-area-inset-bottom,0px))}
+.savebar{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+.day-table{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.day-table table{min-width:360px}
+.tr{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tr .kpi{overflow-wrap:anywhere}
+@media(max-width:520px){
+  input:not([type="checkbox"]){font-size:16px}
+  .thm{min-height:44px;min-width:44px}
+  #homePlan .ct{flex-wrap:wrap}
+  main{padding-inline:10px}
+}
+@media(max-width:359px){nav{left:4px;right:4px;padding:4px;gap:1px}.card{padding-inline:11px}.tr .kpi{padding-inline:6px}}
 </style><script>
 window.mountRegistry7=function(container,init){
  if(container.querySelector('#inline7'))return;
@@ -290,7 +306,7 @@ run('list');
 </script></head><body>
 <header><div class="brand"><div class="logo"><svg xmlns="http://www.w3.org/2000/svg" width="46" height="40" fill="none"><path fill="url(#kwlg)" d="M43.074.006H15.096v3.937h27.978z"/><path fill="#fff" d="M15.084 3.943c1.11 0 1.968-.878 1.968-1.968 0-1.101-.87-1.969-1.968-1.969a1.95 1.95 0 0 0-1.945 1.969c0 1.134.91 1.968 1.945 1.968m27.978 0c1.11 0 1.969-.878 1.969-1.968 0-1.101-.87-1.969-1.969-1.969a1.95 1.95 0 0 0-1.945 1.969c0 1.134.91 1.968 1.945 1.968M19.593 38.505v1.323h3.555v-13.78h-3.555v1.296c-.697-.765-2.137-1.46-3.858-1.46-3.883 0-6.944 2.874-6.944 7.055 0 4.198 3.08 7.054 6.944 7.054 1.76 0 3.198-.724 3.858-1.488m-7.303-5.566c0-2.368 1.64-3.748 3.693-3.748 2.029 0 3.583 1.393 3.583 3.748 0 2.319-1.588 3.748-3.582 3.748-2.023 0-3.694-1.423-3.694-3.748m32.428-6.889H41.43v13.778h3.288zM32.22 35.7l-2.873 4.128h-4.406l5.105-6.973-4.882-6.806h4.545l2.622 3.85 2.705-3.85h4.406l-4.88 6.694 5.076 7.085H35.12zM3.346 22.96v3.09h4.059v3.044h-4.06v5.184c0 1.708.995 2.423 2.61 2.423.59 0 1.212-.125 1.678-.466v3.199c-.59.342-1.49.559-2.733.559-3.075 0-4.877-1.864-4.877-5.063V22.96zM36.21 8.574l-2.903 8.298-2.877-8.298h-2.668l-2.902 8.298-2.877-8.298h-3.495l4.727 12.845h3.289l2.58-7.01 2.579 7.01h3.288l4.727-12.845zm8.508 0H41.43v12.845h3.288zm-27.978 0h-3.29v12.845h3.289zm-5.04 0-5.62 5.558 6.083 7.287H8.06l-4.138-5.14-.576.575v4.565H.023V3.943h3.323v8.814l4.252-4.183z"/><defs><linearGradient id="kwlg" x1="15.096" x2="43.074" y1="1.975" y2="1.975" gradientUnits="userSpaceOnUse"><stop stop-color="#00D2CD" stop-opacity="0"/><stop offset="1" stop-color="#00D2CD"/></linearGradient></defs></svg></div><div class="bt"><h1>Воронка аренд</h1><div class="sub">Chauffeur Hire · черновик</div></div><button class="thm" id="gear" aria-label="Настройки"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="thm" id="thm" aria-label="Тема"></button></div><div class="health" id="hl"><span class="dot"></span><span>Проверяю…</span></div></header>
 <main id="v"><div class="load"><div class="spin"></div>Загружаю…</div></main>
-<nav id="nav">
+<nav id="nav" aria-label="Разделы мини-аппа">
 <a data-t="home" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Главная</a>
 <a data-t="an"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Аналитика</a>
 <a data-t="req"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Заявки</a>
@@ -402,6 +418,10 @@ function render(){if(!B)return;health(B.health);applyNav();
   else renderLog()}
 function seg(){return '<div class="seg"><a data-lm="feed" class="'+(LM==='feed'?'on':'')+'">Лента событий</a><a data-lm="day" class="'+(LM==='day'?'on':'')+'">Отчёт за день</a></div>'}
 function bindSeg(){document.querySelectorAll('.seg a[data-lm]').forEach(function(a){a.onclick=function(){LM=a.dataset.lm;render()}})}
+document.querySelectorAll('nav a').forEach(function(a){
+  a.setAttribute('role','button');a.tabIndex=0;
+  a.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)a.click()}}
+});
 document.querySelectorAll('nav a').forEach(function(a){a.onclick=function(){go(a.dataset.t)}});
 function registryCanLeave(t){
   var host=TAB==='reg'&&t!=='reg'&&$('#inline7');
@@ -777,7 +797,7 @@ function renderDay(d){
   h+='<div class="card"><div class="ct">'+esc(d.title)+'</div><div class="kpis">'+d.kpi.map(function(k){return kpi(k[1],k[0])}).join('')+'</div></div>';
   h+='<div class="card"><div class="ct">События <small>'+d.events.length+'</small></div>';
   h+=d.events.length?'<div class="list">'+d.events.map(evRow).join('')+'</div>':'<div class="empty">Изменений нет</div>';
-  h+='</div><div class="card"><div class="ct">По дням, 30 дней</div><table><tr><th>Дата</th><th>Заявки</th><th>Офферы</th><th>Оплаты</th><th>Отмены</th><th>Пуши</th></tr>'+d.table.map(function(r){return '<tr>'+r.map(function(c,i){return '<td'+(i&&!+c?' class="z"':'')+'>'+esc(c)+'</td>'}).join('')+'</tr>'}).join('')+'</table></div>';
+  h+='</div><div class="card"><div class="ct">По дням, 30 дней</div><div class="day-table" role="region" tabindex="0" aria-label="События за 30 дней, таблица с горизонтальной прокруткой"><table><tr><th>Дата</th><th>Заявки</th><th>Офферы</th><th>Оплаты</th><th>Отмены</th><th>Пуши</th></tr>'+d.table.map(function(r){return '<tr>'+r.map(function(c,i){return '<td'+(i&&!+c?' class="z"':'')+'>'+esc(c)+'</td>'}).join('')+'</tr>'}).join('')+'</table></div></div>';
   $('#v').innerHTML=h;
   document.querySelectorAll('.chip[data-i]').forEach(function(c){c.onclick=function(){DAY=+c.dataset.i;render()}});bindSeg();
 }
