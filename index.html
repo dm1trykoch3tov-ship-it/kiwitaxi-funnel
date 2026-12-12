@@ -270,16 +270,57 @@ function fail(e){
   if(showRegistry)bindRegistry();
 }
 function start(){
+  try{localStorage.removeItem('ma_b')}catch(e){}
   try{var w=window.Telegram&&Telegram.WebApp;if(w){w.ready();w.expand();applyTheme();INIT=w.initData||''}}catch(e){}
   if(!INIT){$('#v').innerHTML='<div class="card"><div class="ct">Откройте из Telegram</div><div class="empty">Мини-апп работает только через кнопку «Воронка» в вашем боте.</div></div>';$('#hl').innerHTML='<span class="dot bad"></span><span>Нет доступа</span>';return}
-  try{B=JSON.parse(localStorage.getItem('ma_b')||'null')}catch(e){B=null}
+
   if(/[?&]tr=1/.test(location.search))TAB='tr';
-  if(B)render();
+  loading();
   loadBundle('bundle');
   setInterval(function(){if(B)health(B.health)},60000);
+  setInterval(checkFreshness,300000);
+  document.addEventListener('visibilitychange',checkFreshness);
 }
-function setB(b){B=b;FRESH=true;try{localStorage.setItem('ma_b',JSON.stringify(b))}catch(e){}render()}
-function loadBundle(a){return call(a).then(setB).catch(function(e){if(TAB==='reg')return;if(!B)fail(e);else{FRESH=true;health(B.health);toast('Не удалось обновить: '+(e.message||e))}})}
+var bundleSeq=0,bundleError=false,bundleAt=0,bundlePending=false;
+function readOnlyCall(a){
+  var timeout;
+  return Promise.race([call(a),new Promise(function(_,reject){timeout=setTimeout(function(){reject(Error('Сервер не ответил'))},45000)})])
+    .finally(function(){clearTimeout(timeout)});
+}
+function setB(b){
+  if(!b||!b.home)throw Error('Неполные данные');
+  bundleSeq++;bundlePending=false;B=b;FRESH=true;bundleError=false;bundleAt=Date.now();render();
+}
+function loadBundle(a){
+  var seq=++bundleSeq;bundlePending=true;
+  return readOnlyCall(a).then(function(b){if(seq===bundleSeq)setB(b)}).catch(function(e){
+    if(seq!==bundleSeq)return;
+    bundlePending=false;FRESH=false;bundleError=true;
+    if(TAB==='reg')return;if(!B)fail(e);health(B&&B.health);
+  });
+}
+function checkFreshness(){
+  if(document.hidden||!INIT||bundlePending||trBusy)return;
+  if(TAB==='tr'){
+    if(TRP&&!trLoading)trCheckVisible();
+  }else if(TAB==='home'&&(!$('#bRef')||!$('#bRef').disabled)&&Date.now()-bundleAt>=300000)loadBundle('bundle');
+}
+function trCheckVisible(){
+  var p=TRP,seq=trRead;
+  trLoading=true;
+  return readOnlyCall('tr_plan').then(function(fresh){
+    if(seq!==trRead||trBusy)return;
+    if(!fresh||!Array.isArray(fresh.items))throw Error('Нет списка');
+    if(p.today!==fresh.today||p.date!==fresh.date||p.planVersion!==fresh.planVersion||JSON.stringify(p.items)!==JSON.stringify(fresh.items)){
+      trReset();TRP=fresh&&Array.isArray(fresh.items)?fresh:null;
+      if(TAB==='tr'){toast('План обновлён. Проверьте список.');renderTr()}
+    }
+  }).catch(function(){
+    if(seq!==trRead||trBusy)return;
+    trReset();trError='Не удалось проверить актуальность. Обновите список.';if(TAB==='tr')renderTr();
+  }).finally(function(){if(seq===trRead)trLoading=false});
+}
+
 function render(){if(!B)return;health(B.health);applyNav();
   if(TAB==='reg')openRegistry();else if(TAB==='home')renderHome(B.home);
   else if(TAB==='an')renderAn();
@@ -294,10 +335,12 @@ function bindSeg(){document.querySelectorAll('.seg a[data-lm]').forEach(function
 document.querySelectorAll('nav a').forEach(function(a){a.onclick=function(){go(a.dataset.t)}});
 function go(t){if(t!=='set')SETD=null;PERO=false;TAB=t;document.querySelectorAll('nav a').forEach(function(a){a.classList.toggle('on',a.dataset.t===t)});window.scrollTo(0,0);
   if(TAB==='reg')openRegistry();else if(B)render();else loading()}
-function health(h){if(!h)return;var lv=h.level,tx=h.text;
+function health(h){
+  if(bundleError){$('#hl').innerHTML='<span class="dot bad"></span><span>Ошибка обновления'+(B?' · показаны прежние данные':'')+'</span>';return}
+  if(!h){$('#hl').innerHTML='<span class="dot warn"></span><span>Нет данных о свежести</span>';return}var lv=h.level,tx=h.text;
   if(h.ts){var age=Math.max(0,Math.round((Date.now()-h.ts)/60000)),t=new Date(h.ts+3*3600e3),hm=('0'+t.getUTCHours()).slice(-2)+':'+('0'+t.getUTCMinutes()).slice(-2);
     lv=age>120?'bad':(h.lag||age>45)?'warn':'';
-    tx=(lv==='bad'?'Обновления остановились · ':h.lag?'Догоняет Intercom · ':'Работает · ')+'обновлено '+(age<60?age+' мин':Math.floor(age/60)+' ч '+(age%60)+' мин')+' назад ('+hm+' МСК)'}
+    tx=(lv==='bad'?'Обновления остановились · ':h.lag?'Догоняет Intercom · ':age>45?'Данные устаревают · ':'Работает · ')+'обновлено '+(age<60?age+' мин':Math.floor(age/60)+' ч '+(age%60)+' мин')+' назад ('+hm+' МСК)'}
   $('#hl').innerHTML='<span class="dot '+lv+'"></span><span>'+esc(tx)+(FRESH?'':' · загружаю свежее…')+'</span>'}
 function kpi(v,l,c){return '<div class="kpi'+(c?' '+c:'')+'"><b>'+esc(v)+'</b><span>'+esc(l)+'</span></div>'}
 function fmtMin(m){return m>=120?Math.floor(m/60)+' ч '+(m%60)+' мин':m+' мин'}
@@ -326,7 +369,7 @@ function attnCard(a){if(!a||!a.counts)return '';var tot=0,L=a.labels||{};Object.
 function attnAct(key,act){var a=B.home.attn,x=a.items.filter(function(i){return i.key===key})[0];if(!x)return;
   a.items=a.items.filter(function(i){return i.key!==key});a.counts[x.type]=Math.max(0,(a.counts[x.type]||1)-1);a.hidden=(a.hidden||0)+1;renderHome(B.home);
   toast(act==='done'?'Убрал из списка':'Отложил до завтра');
-  call('attn',JSON.stringify({key:key,act:act})).then(function(){try{localStorage.setItem('ma_b',JSON.stringify(B))}catch(e){}}).catch(function(e){toast('Не сохранилось: '+(e.message||e));loadBundle('bundle')})}
+  call('attn',JSON.stringify({key:key,act:act})).catch(function(e){toast('Не сохранилось: '+(e.message||e));loadBundle('bundle')})}
 function registryEntry(){return '<button type="button" class="card reg-entry" id="registry" style="width:100%;text-align:left"><span><b>Реестр аренд</b><small>Сверка оплат и решения</small></span><span class="reg-go">›</span></button>'}
 function bindRegistry(){var b=$('#registry');if(b)b.onclick=function(){go('reg')}}
 function openRegistry(){try{window.mountRegistry7($('#v'),INIT)}catch(e){$('#v').textContent='Реестр недоступен. Остальные разделы доступны.'}}
@@ -357,33 +400,112 @@ function renderHome(d){
   document.querySelectorAll('[data-ak]').forEach(function(x){x.onclick=function(){attnAct(x.dataset.ak,x.dataset.aa)}});
   if($('#attReset'))$('#attReset').onclick=function(){call('attn',JSON.stringify({act:'reset'})).then(function(){toast('Вернул скрытые');return loadBundle('bundle')}).catch(function(e){toast('Ошибка: '+(e.message||e))})};
   if($('#toSet'))$('#toSet').onclick=function(){go('set')};
-  if($('#bTr'))$('#bTr').onclick=function(){TRP=null;go('tr')};
-  $('#bRef').onclick=function(){var b=this;b.disabled=true;b.textContent='Обновляю… до 4 мин';call('refresh').then(function(d){var m=d.msg;delete d.msg;setB(d);toast(m||'Обновлено')}).catch(function(e){b.disabled=false;b.textContent='Обновить из Intercom';toast('Ошибка: '+(e.message||e))})};
+  if($('#bTr'))$('#bTr').onclick=function(){trReset();TRR=null;go('tr')};
+  $('#bRef').onclick=function(){var b=this;b.disabled=true;b.textContent='Обновляю… до 4 мин';call('refresh').then(function(d){var m=d.msg;delete d.msg;setB(d);toast(m||'Обновлено')}).catch(function(e){bundleError=true;FRESH=false;health(B&&B.health);b.disabled=false;b.textContent='Обновить из Intercom';toast('Ошибка: '+(e.message||e))})};
   $('#bUn').onclick=function(){var b=this;b.disabled=true;b.textContent='Проверяю в Intercom…';call('unanswered').then(function(r){b.disabled=false;b.textContent='Без ответа → в бот';toast(r.msg)}).catch(function(e){b.disabled=false;b.textContent='Без ответа → в бот';toast('Ошибка: '+(e.message||e))})};
 }
 /* v73: перенос в воронку — запрос приходит в 16:45, переносим по кнопке */
-var TRP=null,TRR=null;
+var TRP=null,TRR=null,trBusy=false,trRead=0,trLoading=false,trError='',trSelected=Object.create(null);
+function trReset(){trRead++;trLoading=false;TRP=null;trSelected=Object.create(null);trError=''}
+function trViewable(p){
+  return !!(p&&p.today===true&&p.date&&Array.isArray(p.items)&&
+    (!Object.prototype.hasOwnProperty.call(p,'planVersion')||typeof p.planVersion==='string'&&p.planVersion.trim()));
+}
+function trReview(x){
+  if(!x||!x.id||['new','upd','fill'].indexOf(x.kind)<0||x.review===true||x.eligible===false)return true;
+  if(x.kind!=='new')return false;
+  if(x.eligible!==true&&(x.historical===true||x.fromHistory===true||/из истории/i.test(x.chg||'')))return true;
+  if(!/^(cancelled|canceled|completed)$/i.test(String(x.st||'').trim()))return false;
+  // Prefer the final trip date. A booking ID or yearless title is not a date.
+  var y=trYear(x.tripEnd||x.tripDate||'')||(/^\d{4}$/.test(String(x.tripYear||''))?Number(x.tripYear):0);
+  if(!y){
+    var dates=String(x.b||'').match(/(?:^|[^\d])(?:\d{4}-\d{2}-\d{2}|\d{1,2}\.\d{1,2}\.\d{4})(?!\d)/g)||[];
+    if(dates.length===1)y=trYear(dates[0].replace(/^\D/,''));
+  }
+  return !!y&&y<new Date().getUTCFullYear();
+}
+function trYear(s){
+  var a=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s),b=/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(s);
+  if(!a&&!b)return 0;
+  var y=+(a?a[1]:b[3]),m=+(a?a[2]:b[2]),d=+(a?a[3]:b[1]),dt=new Date(Date.UTC(y,m-1,d));
+  return dt.getUTCFullYear()===y&&dt.getUTCMonth()===m-1&&dt.getUTCDate()===d?y:0;
+}
+function trSplit(p){
+  var count=Object.create(null),ready=[],review=[];
+  p.items.forEach(function(x){if(x&&x.id)count[x.id]=(count[x.id]||0)+1});
+  p.items.forEach(function(x){(trReview(x)||count[x.id]!==1?review:ready).push(x||{})});
+  return {ready:ready,review:review};
+}
+function trPayload(p,fresh,ids){
+  if(!trViewable(p)||!trViewable(fresh)||p.date!==fresh.date||p.planVersion!==fresh.planVersion||
+     JSON.stringify(p.items)!==JSON.stringify(fresh.items)||!ids.length)return null;
+  var ready=trSplit(fresh).ready.map(function(x){return String(x.id)});
+  if(!ids.every(function(id,i){return ready.indexOf(id)>=0&&ids.indexOf(id)===i}))return null;
+  return JSON.stringify(fresh.planVersion?{ids:ids,planVersion:fresh.planVersion}:ids);
+}
+function trFetch(){
+  if(trLoading||trBusy)return;
+  trLoading=true;
+  var seq=++trRead;
+  return readOnlyCall('tr_plan').then(function(d){
+    if(seq!==trRead)return;
+    if(!d||!Array.isArray(d.items))throw Error('Нет действующего списка');
+    TRP=d;trLoading=false;if(TAB==='tr')renderTr();
+  }).catch(function(){if(seq!==trRead)return;trLoading=false;TRP=null;trError='Не удалось получить план. Обновите список.';if(TAB==='tr')renderTr()});
+}
+function trSubmit(p,ids){
+  if(trBusy||!ids.length||TRP!==p||!trViewable(p))return;
+  trBusy=true;renderTr();
+  var sent=false,seq=trRead;
+  return readOnlyCall('tr_plan').then(function(fresh){
+    if(TAB!=='tr'||seq!==trRead||TRP!==p)return;
+    var arg=trPayload(p,fresh,ids);
+    if(!arg){trReset();trError='План изменился или устарел. Обновите список и выберите заявки заново.';return}
+    sent=true;
+    return call('tr_do',arg).then(function(r){
+      if(!r||typeof r.msg!=='string')throw Error('Нет подтверждения');
+      trReset();TRR=r;toast(r.msg);loadBundle('bundle');
+    });
+  }).catch(function(){
+    trReset();trError=sent?'Результат не подтверждён. Сверьте журнал и обновите список перед повтором.':'Не удалось сверить план. Перенос не запускался.';
+  }).finally(function(){trBusy=false;if(TAB==='tr')renderTr()});
+}
 function renderTr(){
-  if(!TRP){$('#v').innerHTML='<div class="load"><div class="spin"></div>Загружаю перенос…</div>';
-    call('tr_plan').then(function(d){TRP=d;if(TAB==='tr')renderTr()}).catch(function(e){if(TAB==='tr')fail(e)});return}
-  var p=TRP,it=p.items||[],h='<div class="btns"><button class="b2" id="trBack">← На главную</button></div>';
-  if(TRR){h+='<div class="card"><div class="ct">Готово</div><div class="pre">'+esc([TRR.msg].concat(TRR.ok||[]).concat((TRR.skip||[]).map(function(x){return '⏭ '+x})).join('\n'))+'</div></div>'}
-  h+='<div class="card"><div class="ct">Перенос в воронку <small>'+(p.date?'запрос '+esc(p.date):'')+'</small></div>';
-  if(!p.date)h+='<div class="empty">Первый запрос придёт в '+esc(p.next)+' (Белград)</div>';
-  else if(!it.length)h+='<div class="empty">Всё из запроса перенесено 👌 Следующий запрос — '+esc(p.next)+'</div>';
-  else{if(!p.today)h+='<div class="note">Это вчерашний запрос — новый придёт в '+esc(p.next)+'</div>';
-    h+='<div class="btns" style="margin-bottom:6px"><button class="b2" id="trAll">Выделить все</button><button class="b2" id="trNone">Снять все</button></div>';
-    h+='<div class="list">'+it.map(function(x){return '<label class="row" style="cursor:pointer"><input type="checkbox" class="trc" value="'+esc(x.id)+'" checked style="width:20px;height:20px;margin-right:10px;flex:none"><div class="m"><div class="n">'+(x.kind==='new'?'🆕 ':x.kind==='fill'?'📝 ':'✏️ ')+esc(x.b)+'</div><div class="d">'+esc(x.kind==='new'?('новая заявка · '+(x.st||'')+(x.ch?' · '+x.ch:'')):x.kind==='fill'?x.what:('обновить: '+x.what))+'</div></div></label>'}).join('')+'</div>';
-    h+='<div class="note">Время заявок ADM (из Slack) не переношу — его ставишь сам. Новые строки встают наверх воронки.</div><div class="btns"><button class="b1" id="trGo">Перенести выбранное ('+it.length+')</button></div>'}
-  $('#v').innerHTML=h+'</div>';
-  $('#trBack').onclick=function(){TRP=null;TRR=null;go('home')};
-  function trCnt(){var n=document.querySelectorAll('.trc:checked').length,b=$('#trGo');if(b)b.textContent='Перенести выбранное ('+n+')'}
+  var h='<div class="btns"><button class="b2" id="trBack">← На главную</button><button class="b2" id="trReload">Обновить список</button></div>';
+  if(TRR)h+='<div class="card"><div class="ct">Результат переноса</div><div class="pre">'+esc([TRR.msg].concat(TRR.ok||[]).concat((TRR.skip||[]).map(function(x){return '⏭ '+x})).join('\n'))+'</div></div>';
+  var p=TRP;
+  if(trBusy)h+='<div class="load"><div class="spin"></div>Проверяю план и переношу выбранные заявки…</div>';
+  else if(trError)h+='<div class="card"><div class="note">'+esc(trError)+'</div></div>';
+  else if(!p){h+='<div class="load"><div class="spin"></div>Загружаю перенос…</div>';trFetch()}
+  else{
+    var split=trSplit(p),it=split.ready;
+    h+='<div class="card"><div class="ct">Перенос в воронку <small>'+esc(p.date||'')+'</small></div>';
+    if(!trViewable(p))h+='<div class="empty">Нет актуального плана. Перенос отключён.'+(p.next?' Следующий запрос: '+esc(p.next)+' (Белград).':'')+'</div>';
+    else{
+      if(split.review.length)h+='<details><summary>На проверку: '+split.review.length+' · исключены из переноса</summary>'+split.review.map(function(x){return '<div class="note">'+esc(x.b||x.id||'Нет номера')+' · '+esc(x.reason||x.st||x.what||'Проверьте данные')+'</div>'}).join('')+'</details>';
+      if(!it.length)h+='<div class="empty">Нет заявок для переноса.</div>';
+      else{
+        h+='<div class="btns" style="margin-bottom:6px"><button class="b2" id="trAll">Выделить все</button><button class="b2" id="trNone">Снять все</button></div>';
+        h+='<div class="list">'+it.map(function(x){return '<label class="row" style="cursor:pointer"><input type="checkbox" class="trc" value="'+esc(x.id)+'"'+(trSelected[x.id]?' checked':'')+' style="width:20px;height:20px;margin-right:10px;flex:none"><div class="m"><div class="n">'+(x.kind==='new'?'🆕 ':x.kind==='fill'?'📝 ':'✏️ ')+esc(x.b)+'</div><div class="d">'+esc(x.kind==='new'?('новая заявка · '+(x.st||'')+(x.ch?' · '+x.ch:'')):x.kind==='fill'?x.what:('обновить: '+x.what))+'</div></div></label>'}).join('')+'</div>';
+        h+='<div class="note">Время заявок ADM (из Slack) не переношу — его ставишь сам. Новые строки встают наверх воронки.</div><div class="btns"><button class="b1" id="trGo" disabled>Перенести выбранное (0)</button></div>';
+      }
+    }
+    h+='</div>';
+  }
+  $('#v').innerHTML=h;
+  $('#trBack').onclick=function(){trReset();TRR=null;go('home')};
+  $('#trReload').disabled=trBusy||trLoading;
+  $('#trReload').onclick=function(){if(!trBusy){trReset();renderTr()}};
+  if(!$('#trGo'))return;
+  function trCnt(){
+    var n=0;trSelected=Object.create(null);
+    document.querySelectorAll('.trc').forEach(function(c){if(c.checked){trSelected[c.value]=true;n++}});
+    var b=$('#trGo');b.disabled=!n||trBusy;b.textContent='Перенести выбранное ('+n+')';
+  }
   document.querySelectorAll('.trc').forEach(function(c){c.onchange=trCnt});
-  if($('#trAll'))$('#trAll').onclick=function(){document.querySelectorAll('.trc').forEach(function(c){c.checked=true});trCnt()};
-  if($('#trNone'))$('#trNone').onclick=function(){document.querySelectorAll('.trc').forEach(function(c){c.checked=false});trCnt()};
-  if($('#trGo'))$('#trGo').onclick=function(){var ids=[].slice.call(document.querySelectorAll('.trc:checked')).map(function(c){return c.value});if(!ids.length){toast('Ничего не выбрано');return}
-    var b=this;b.disabled=true;b.textContent='Переношу… до 2 мин';
-    call('tr_do',JSON.stringify(ids)).then(function(r){TRR=r;TRP=null;toast(r.msg);renderTr();loadBundle('bundle')}).catch(function(e){b.disabled=false;b.textContent='Перенести выбранное';toast('Ошибка: '+(e.message||e))})};
+  $('#trAll').onclick=function(){document.querySelectorAll('.trc').forEach(function(c){c.checked=true});trCnt()};
+  $('#trNone').onclick=function(){document.querySelectorAll('.trc').forEach(function(c){c.checked=false});trCnt()};
+  $('#trGo').onclick=function(){return trSubmit(p,Object.keys(trSelected))};trCnt();
 }
 /* периоды: во всех вкладках, кроме главной */
 var PD={an:'30',req:'all',pr:'all',log:'all'},PC={},ANC={},PERO=false;
@@ -396,7 +518,7 @@ function perRange(tab){var p=PD[tab],now=Date.now();if(p==='all')return null;
   if(p==='c'){var c=PC[tab];if(!c)return null;var a=isoMs(c.f),b=isoMs(c.t);if(a==null||b==null)return null;if(b<a){var x=a;a=b;b=x}return [a,b+864e5-1]}
   if(p==='month'){var d=new Date(now+MSKMS);return [Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)-MSKMS,now]}
   return [dStart(now)-(+p-1)*864e5,now]}
-function inR(r,t){return !r||t==null||(t>=r[0]&&t<=r[1])}
+function inR(r,t){return !r||(t!=null&&t!==''&&isFinite(t)&&t>=r[0]&&t<=r[1])}
 function perBar(tab){var h='<div class="chips">'+PL.map(function(x){return '<a class="chip'+(PD[tab]===x[0]?' on':'')+'" data-pp="'+x[0]+'">'+(x[0]==='c'&&PD[tab]==='c'&&PC[tab]?'📅 '+fmtD(PC[tab].f)+' – '+fmtD(PC[tab].t):x[1])+'</a>'}).join('')+'</div>';
   if(PD[tab]==='c'&&PERO)h+='<div class="cr"><label>с<input type="date" class="dt" id="cf" value="'+esc((PC[tab]||{}).f||'')+'"></label><label>по<input type="date" class="dt" id="ct" value="'+esc((PC[tab]||{}).t||'')+'"></label><button class="b1" id="cgo">Показать</button></div>';
   return h}
@@ -477,7 +599,7 @@ function renderSet(){var s=SETD||(SETD=JSON.parse(JSON.stringify(S())));
   document.querySelectorAll('input[data-goal]').forEach(function(c){c.oninput=function(){var v=parseFloat(String(c.value).replace(',','.'));s.goals[c.dataset.goal]=v>0?v:0}});
   document.querySelectorAll('.seg a[data-th]').forEach(function(a){a.onclick=function(){THEME=a.dataset.th;try{localStorage.setItem('ma_theme',THEME)}catch(e){}applyTheme();document.querySelectorAll('.seg a[data-th]').forEach(function(x){x.classList.toggle('on',x===a)})}});
   $('#scl').onclick=function(){SETD=null;go('home')};
-  $('#sv').onclick=function(){var b=this;b.disabled=true;b.textContent='Сохраняю…';call('settings',JSON.stringify(s)).then(function(r){B.settings=r;SETD=null;try{localStorage.setItem('ma_b',JSON.stringify(B))}catch(e){}toast('Настройки сохранены');go('home')}).catch(function(e){b.disabled=false;b.textContent='Сохранить';toast('Ошибка: '+(e.message||e))})};
+  $('#sv').onclick=function(){var b=this;b.disabled=true;b.textContent='Сохраняю…';call('settings',JSON.stringify(s)).then(function(r){B.settings=r;SETD=null;toast('Настройки сохранены');go('home')}).catch(function(e){b.disabled=false;b.textContent='Сохранить';toast('Ошибка: '+(e.message||e))})};
   document.querySelectorAll('[data-now]').forEach(function(b){b.onclick=function(){var tx=b.textContent;b.disabled=true;b.textContent='Отправляю…';call(b.dataset.now).then(function(r){b.disabled=false;b.textContent=tx;toast(r.msg)}).catch(function(e){b.disabled=false;b.textContent=tx;toast('Ошибка: '+(e.message||e))})}});
 }
 function applyNav(){var t=S().tabs;document.querySelectorAll('nav a').forEach(function(a){var k=a.dataset.t;a.style.display=k==='home'||t[k]!==0?'':'none'});
