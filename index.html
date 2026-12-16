@@ -167,6 +167,8 @@ window.mountRegistry7=function(container,init){
  container.innerHTML='<section id="inline7"></section>';
  const root=container.firstChild.attachShadow({mode:'open'});
  root.innerHTML="<style>\n:host{\n display:block;min-width:0;color-scheme:inherit;color:var(--ink);background:var(--bg);\n font:15px/1.4 Inter,-apple-system,BlinkMacSystemFont,\"Segoe UI\",Arial,sans-serif;\n font-variant-numeric:tabular-nums;overflow-wrap:anywhere;\n}\n*,*::before,*::after{box-sizing:border-box;min-width:0}\n[hidden]{display:none!important}\nmain{max-width:840px;margin:auto;padding:2px 0 20px}\nh1,h2,b{margin:0;font-family:Manrope,Inter,-apple-system,Arial,sans-serif;font-weight:750}\nh1{font-size:clamp(22px,5.8vw,26px);line-height:1.2;letter-spacing:-.6px}\nh2{font-size:18px;line-height:1.3;letter-spacing:-.25px}\nsmall,.muted,footer,#notice{font-size:13px;line-height:1.45;color:var(--mute)}\nbutton,select,input{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:13px;min-height:44px;color:var(--ink);background:var(--card);padding:9px 12px;color-scheme:inherit}\nbutton{font-size:14px;font-weight:600;color:var(--p);touch-action:manipulation}\nbutton:disabled{opacity:.62;cursor:default}\nbutton:active:not(:disabled){transform:scale(.98)}\n:focus-visible{outline:2px solid var(--p);outline-offset:2px}\ninput,select{width:100%;max-width:100%;font-size:16px;line-height:1.3}\ninput{cursor:text;caret-color:var(--p)}\ninput::placeholder{color:var(--mute);opacity:1}\nselect{padding-inline:10px 4px;text-overflow:ellipsis}\nheader,.split,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}\nheader{flex-wrap:wrap;gap:8px;margin:2px 0 8px}\n#when{display:block;margin-top:3px}\n.actions{gap:6px}\n#sync,[data-edit],#yes{background:var(--pb);color:white;border-color:transparent}\n#reload{display:flex;align-items:center;justify-content:center;gap:6px}\n#reload svg{width:16px;height:16px;flex-shrink:0}\n#notice:not(:empty){margin:8px 0 12px}\n#notice.error,.muted:not(small):not(:empty){padding:10px 12px;border-radius:12px;margin-bottom:10px;color:var(--rt);background:var(--rb)}\n.muted:not(small):not(:empty){color:var(--p);background:var(--tint)}\n#counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}\n.metric{padding:12px 14px;text-align:left;border-radius:16px;font-weight:500;font-size:13px;line-height:1.3;color:var(--mute)}\n.metric b{display:block;font-size:25px;line-height:1.12;margin-bottom:5px;color:var(--ink);letter-spacing:-.6px}\n.metric.selected{background:var(--tint);color:var(--p);border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p);font-weight:650}\n.metric.selected b{color:inherit}\n#bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,180px) minmax(0,160px);gap:8px;align-items:end}\n.search{position:relative;display:block}\n.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}\n#q{padding-inline-start:39px;-webkit-appearance:none}\n#scope,#year{font-size:16px}\n.filters{margin-top:8px}\n.switch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:3px;gap:3px;background:var(--tint);border-radius:15px}\n.switch button{background:transparent;color:var(--mute);border:0;line-height:1.2;padding:6px;font-size:13px;border-radius:12px}\n.switch .selected{color:var(--p);background:var(--segon);box-shadow:var(--sh)}\n.list-head{margin:20px 2px 10px;align-items:baseline}\n#total{flex-shrink:0;font-weight:500}\narticle,.empty{border:1px solid var(--line);border-radius:18px;background:var(--card);margin:0 0 10px;box-shadow:var(--sh)}\nsummary{display:block;list-style:none;cursor:pointer;padding:15px;border-radius:18px}\nsummary::-webkit-details-marker{display:none}\nsummary b{font-size:17px;letter-spacing:-.25px;line-height:1.25}\nsummary .split{justify-content:flex-start;gap:8px}\nsummary .tag{margin-left:auto}\nsummary small{display:block;margin:6px 0}\n.tag{font-size:12px;font-weight:650;border-radius:9px;padding:4px 9px;color:var(--p);background:var(--tint);flex-shrink:0}\n.warn{color:var(--rt);background:var(--rb)}.done{color:var(--gt);background:var(--gb)}\n.arrow{font-size:0;flex-shrink:0;margin:0 4px 3px 2px;width:8px;height:8px;border:solid var(--mute);border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}\ndetails[open] .arrow{transform:rotate(225deg);margin-bottom:-3px}\n.reason{font-size:14px;line-height:1.45;color:var(--ink);white-space:pre-line}\ndetails[open]{padding-bottom:14px}\ndetails[open]>:not(summary){margin-inline:15px}\n.dates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-block:12px;border-block:1px solid var(--line)}\n.dates small{display:block;font-size:12px;margin-bottom:3px}\n.dates b{font-size:14px;font-weight:650}\n.edit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 0}\n.edit label{display:grid;align-content:start;gap:5px;font-size:13px;font-weight:550}\n.edit small{grid-column:1/-1}\n.edit input{background:var(--bg);margin:0}\n.edit input[type=\"date\"]{-webkit-appearance:none;display:block;text-align:left}\ninput::-webkit-date-and-time-value{text-align:left}\n.edit [data-discard]{background:transparent}\ndetails>small{display:block;font-size:12px}\n.tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}\n.tools button{flex:1 1 auto;padding-inline:10px;font-size:13px}\n.tools [data-set].selected{background:var(--tint);border-color:transparent;opacity:1}\n.empty{padding:22px 16px;text-align:center;color:var(--mute)}\n#reset{display:block;margin:12px auto 0}\nfooter{padding:8px 3px;font-size:12px}\ndialog{width:min(420px,calc(100% - 28px));max-height:85vh;overflow:auto;padding:20px;border-radius:20px;border:1px solid var(--line);color:var(--ink);background:var(--card)}\ndialog::backdrop{background:rgba(14,10,28,.58)}\ndialog p{line-height:1.5}\n@media(max-width:680px){\n header{display:grid;grid-template-columns:1fr auto}\n header>div:first-child{display:contents}\n #when{grid-row:2;grid-column:1/-1;margin-top:-4px}\n .actions{grid-row:1;grid-column:2}\n #counts{grid-template-columns:repeat(2,minmax(0,1fr))}\n .metric{padding:10px 13px}\n .metric b{font-size:23px;margin-bottom:3px}\n #bar{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}\n .search{grid-column:1/-1}\n .switch button{font-size:12px;padding-inline:3px}\n #reload svg{display:none}\n .actions button{padding-inline:10px;font-size:13px}\n}\n@media(max-width:520px){\n .edit{grid-template-columns:minmax(0,1fr)}\n .dates b{font-size:13px}\n}\n@media(max-width:399px){\n header{display:flex;align-items:stretch}\n header>div:first-child{display:block}\n #when{margin-top:3px}\n .actions{width:100%;display:grid;grid-template-columns:1fr 1fr}\n #reload svg{display:block}\n .metric{min-height:55px;padding:7px 10px}\n .metric b{display:inline-block;font-size:20px;margin:0 7px 0 0;vertical-align:middle}\n .metric{font-size:12px}\n}\n@media(max-width:370px){\n .dates{grid-template-columns:1fr}\n .dates>div{display:flex;justify-content:space-between;gap:8px;align-items:baseline}\n .dates small{margin-bottom:0}\n .switch{grid-template-columns:repeat(2,minmax(0,1fr))}\n .switch button{font-size:13px}\n summary{padding:13px}\n summary .split{gap:6px}\n .tag{padding-inline:7px}\n}\n@media(prefers-reduced-motion:reduce){button:active:not(:disabled){transform:none}}\n</style><main>\n<header>\n<div><h1>Реестр аренд</h1><small id=\"when\"></small></div>\n<div class=\"actions\">\n<button type=\"button\" id=\"reload\" title=\"Перечитать список без запуска сверки\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 7v5h-5\"/><path d=\"M20 12a8 8 0 1 0-2.34 5.66\"/></svg>Перечитать</button>\n<button type=\"button\" id=\"sync\" hidden title=\"Обновить контрольные вкладки\">Сверить</button>\n</div></header>\n<div class=\"feedback\"><div id=\"notice\" aria-live=\"polite\">Загрузка…</div></div>\n<section id=\"counts\" aria-label=\"Фильтры по оплатам\"></section>\n<div id=\"bar\"><label class=\"search\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><circle cx=\"10\" cy=\"10\" r=\"7\"/><path d=\"M15 15l6 6\"/></svg><input type=\"search\" placeholder=\"Номер заказа, ID или причина\" aria-label=\"Найти заказ\" id=\"q\"></label><select id=\"scope\" aria-label=\"Период\"><option value=\"Период\">С 10.11.2026</option><option value=\"Ранние\">Ранние оплаты</option><option value=\"\">Весь список</option></select><select id=\"year\" aria-label=\"Год поездки\"><option value=\"\">Все годы</option><option>2026</option><option>2027</option><option value=\"?\">Год неясен</option></select></div>\n<div class=\"filters switch\" id=\"statuses\" role=\"group\" aria-label=\"Статус проверки\"></div>\n<div class=\"list-head split\"><h2 id=\"title\">Очередь</h2><small id=\"total\"></small></div>\n<section id=\"cards\"></section>\n<footer>Время оплаты — МСК. Начало поездки — местная дата. Решение фиксирует только ход проверки. Исходные суммы, даты и бронирования остаются без изменений.</footer>\n<dialog id=\"confirm\"><h2>Подтвердите действие</h2><p id=\"msg\"></p><div class=\"tools\"><button id=\"back\">Отмена</button><button id=\"yes\" class=\"selected\">Подтвердить</button></div></dialog></main>";
+const ENABLE_MVP_BATCH_R3=false;
+const ENABLE_MVP_READ_ONLY_R3=true;
 const demo=false;
 async function request7(p){
  const url="https://script.google.com/macros/s/AKfycbzoLzAcSbfzDW5-1N9nHH3abDGEw2wf2YEzSuye84qbQvW8xhZMhiarmxmKcyIKCrTn/exec";
@@ -185,16 +187,16 @@ let current=null,mode='issue',state='',busy=false,opened='',queued=null;
 const drafts=new Map();
 let needsRead=false,writing=false;
 const host=container.querySelector('#inline7');
-host.canLeave=()=>!writing&&(!drafts.size||window.confirm('Есть несохранённые уточнения. Выйти и сбросить их?'));
+host.canLeave=()=>!writing&&!batchR3.writing()&&(!drafts.size||window.confirm('Есть несохранённые уточнения. Выйти и сбросить их?'));
 const dirty=document.createElement('div');
 dirty.setAttribute('class','muted');
 dirty.setAttribute('aria-live','polite');
 $('notice').parentNode.after(dirty);
-function dirtyHint(){dirty.textContent=drafts.size?'Несохранённых уточнений: '+drafts.size+'. Сохраняются только после подтверждения.':''}
+function dirtyHint(){batchR3.paint();dirty.textContent=drafts.size?'Несохранённых уточнений: '+drafts.size+'. Сохраняются только после подтверждения.':''}
 function byId(id){return current&&current.orders.find(x=>String(x.id)===id)}
 root.addEventListener('input',e=>{
  const card=e.target.closest('details[data-id]');
- if(!card||busy||needsRead)return;
+ if(!card||busy||needsRead||batchR3.locked())return;
  const id=card.dataset.id,x=byId(id);
  if(!x)return;
  const no=card.querySelector('.num').value,date=card.querySelector('input[type=date]').value;
@@ -245,15 +247,15 @@ function render(){
  }).join('')||'<div class="empty">По этим условиям заказов нет. <button id="reset">Сбросить фильтры</button></div>';
 }
 async function run(action,params={}){
- if(busy)return;
+ if(busy||batchR3.locked())return;
  if(action!=='list'&&needsRead)return hint('Сначала нажми «Перечитать».',true);
  if((action==='sync'&&drafts.size)||(action==='status'&&drafts.has(String(params.id))))return hint('Сначала сохрани или сбрось уточнения.',true);
- busy=true;writing=action!=='list';hint(action==='sync'?'Идёт сверка…':['edit','status'].includes(action)?'Сохраняю…':'Читаю реестр…');$('sync').disabled=true;$('reload').disabled=true;
+ busy=true;batchR3.paint();writing=action!=='list';hint(action==='sync'?'Идёт сверка…':['edit','status'].includes(action)?'Сохраняю…':'Читаю реестр…');$('sync').disabled=true;$('reload').disabled=true;
  root.querySelectorAll('.edit input,.edit button,.tools button[data-set]').forEach(b=>b.disabled=true);
  try{
   {
    const d=await request7({action,...params});
-   if(d&&d.error==='DENIED'){drafts.clear();current=null;$('cards').textContent='';$('counts').textContent='';$('total').textContent='';dirtyHint()}
+   if(d&&d.error==='DENIED'){batchR3.revoke();drafts.clear();current=null;$('cards').textContent='';$('counts').textContent='';$('total').textContent='';dirtyHint()}
    if(d.error||!Array.isArray(d.orders))throw Error(({STALE:'Данные поменялись. Перечитайте список.',WAIT:'Сверка уже запрошена. Повторите через 90 секунд.',DUP:'Номер уже есть у другого заказа.',INVALID:'Проверьте номер и дату.',DENIED:'Откройте мини-апп заново из Telegram под аккаунтом владельца.'})[d.error]||'Нет подтверждения. Перечитайте список.');
    current=d;needsRead=false;
    if(action==='edit'||action==='list'){
@@ -266,16 +268,16 @@ async function run(action,params={}){
   }
   hint((current.lastOK?'':'Проверьте журнал авто. ')+current.notice,!current.lastOK);
  }catch(e){needsRead=true;hint((e.message?.match(/[А-Яа-я]/)?e.message:'Не удалось подтвердить результат.')+(current?' Запись приостановлена. Нажми «Перечитать».':''),true)}
- finally{busy=false;writing=false;$('sync').disabled=needsRead;$('reload').disabled=false;render()}
+ finally{busy=false;writing=false;$('sync').disabled=needsRead;$('reload').disabled=false;render();batchR3.refresh()}
 }
 function confirmAction(text,fn){queued=fn;$('msg').textContent=text;$('confirm').showModal()}
 $('yes').onclick=()=>{$('confirm').close();const fire=queued;queued=null;if(fire)fire()};
 $('back').onclick=()=>{queued=null;$('confirm').close()};
 $('year').onchange=render;$('q').oninput=render;$('scope').onchange=render;
-$('sync').onclick=()=>demo?(current=null,run('list')):confirmAction('Обновить контрольные вкладки по данным воронки?',()=>run('sync'));
+$('sync').onclick=()=>batchR3.locked()?undefined:demo?(current=null,run('list')):confirmAction('Обновить контрольные вкладки по данным воронки?',()=>run('sync'));
 $('reload').onclick=()=>run('list');
 root.addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b||busy||!current)return;
+ const b=e.target.closest('button');if(!b||busy||!current||batchR3.locked())return;
  if(b.dataset.mode){mode=b.dataset.mode;if(mode==='issue'&&state==='Сверено')state='';render()}
  if('state' in b.dataset){state=b.dataset.state;if(state==='Сверено'&&mode==='issue')mode='all';render()}
  if(b.id==='reset'){$('year').value='';$('scope').value='';$('q').value='';mode='all';state='';render()}
@@ -301,6 +303,413 @@ root.addEventListener('click',e=>{
  }
 });
 $('sync').hidden=false;if(demo){$('sync').textContent='Сбросить';$('reload').hidden=true}
+// R3 lets the owner select a bounded subset of a server-verified plan.
+// A date is displayed only if the server provided a consistent trip/month;
+// the browser never chooses a target, passes a payment, or puts ids in URLs.
+// R3's optional isolated single-row verification. Never builds write controls.
+function createMvpReadOnlyR3(){
+  const panel=document.createElement('section');
+  panel.id='mvp3';panel.hidden=true;panel.setAttribute('aria-labelledby','mvpRoTitle');
+  panel.innerHTML=`
+    <style>
+    #mvp3{padding:14px;margin:12px 0;border-radius:18px;border:1px solid var(--line);background:var(--card);box-shadow:var(--sh)}
+    #mvp3 h2{font-size:17px}
+    #mvp3 p{margin:8px 0 0;font-size:13px;color:var(--mute)}
+    #mvp3 .tag{font-size:11px;white-space:normal;text-align:center;max-width:90px}
+    #mvp3 .mvpRoRow{padding:10px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+    #mvp3 .mvpRoRow small{display:block;color:var(--mute);line-height:1.4;margin-top:3px}
+    </style>
+    <div class="split">
+      <h2 id="mvpRoTitle">Предпросмотр реестра</h2>
+      <span class="tag">Без записи</span>
+    </div>
+    <p id="mvpRoNotice" role="status">Только проверка. Ничего не записывается.</p>
+    <div class="mvpRoRow">
+      <b id="mvpRoOrder"></b>
+      <small id="mvpRoTrip"></small>
+      <small id="mvpRoMonth"></small>
+    </div>`;
+  $('counts').before(panel);
+  const el=id=>$('mvpRo'+id);
+  const months=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  const exact=(v,k)=>!!v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).sort().join(',')===k;
+  const validRow=(x,k)=>exact(x,k)&&typeof x.order==='string'&&/^(?:[1-9]\d{5}|ADM-[1-9]\d{0,4})$/.test(x.order)
+    &&typeof x.trip==='string'&&/^[1-9]\d{3}-\d\d-\d\d$/.test(x.trip)
+    &&Number.isFinite(Date.parse(x.trip+'T00:00:00Z'))&&new Date(x.trip+'T00:00:00Z').toISOString().slice(0,10)===x.trip
+    &&typeof x.month==='string'&&/^[1-9]\d{3}-(?:0[1-9]|1[012])$/.test(x.month)&&x.trip.slice(0,7)===x.month;
+  const one=v=>Array.isArray(v)&&v.length===1;
+  let seq=0;
+  const live=()=>host.isConnected&&!!current&&current.lastOK===true&&!needsRead&&!busy;
+  function clear(){
+    panel.hidden=true;
+    for(const id of ['Order','Trip','Month'])el(id).textContent='';
+    el('Notice').textContent='Только проверка. Ничего не записывается.';
+  }
+  function show(x,known){
+    el('Order').textContent='№'+x.order;
+    el('Trip').textContent='Дата поездки: '+x.trip.split('-').reverse().join('.');
+    el('Month').textContent='Месяц: '+months[Number(x.month.slice(5))-1]+' '+x.month.slice(0,4);
+    if(known)el('Notice').textContent='Заявка уже есть в реестре. Ничего не записывается.';
+    panel.hidden=false;
+  }
+  async function refresh(){
+    const n=++seq;clear();
+    if(!live())return;
+    try{
+      const data=await request7({action:'mvp.status'});
+      if(n!==seq||!live()||!data||data.canWrite!==false)return;
+      if(exact(data,'canWrite,items,kind')&&data.kind==='READ_ONLY_PREVIEW'
+          &&one(data.items)&&validRow(data.items[0],'month,order,trip')){
+        show(data.items[0],false);return;
+      }
+      if(exact(data,'canWrite,held,items,kind')&&data.kind==='ELIGIBLE'&&Array.isArray(data.items)&&!data.items.length
+          &&one(data.held)&&validRow(data.held[0],'code,month,order,trip')&&data.held[0].code==='DUPLICATE'){
+        show(data.held[0],true);
+      }
+    }catch(_){if(n===seq)clear()}
+  }
+  return {locked:()=>false,writing:()=>false,refresh,
+    paint(){if(!live())clear()},revoke(){++seq;clear()}};
+}
+
+function createMvpBatchR3(){
+  if(demo || !init || (ENABLE_MVP_BATCH_R3 && ENABLE_MVP_READ_ONLY_R3))return batchOffR3;
+  if(ENABLE_MVP_READ_ONLY_R3)return createMvpReadOnlyR3();
+  if(!ENABLE_MVP_BATCH_R3)return batchOffR3;
+  const panel=document.createElement('section');
+  panel.id='mvp3';panel.hidden=true;panel.setAttribute('aria-labelledby','mvp3Title');
+  panel.innerHTML=`
+    <style>
+    #mvp3{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--sh)}
+    #mvp3 h2{font-size:17px}
+    #mvp3 p{margin:6px 0;color:var(--mute);font-size:13px;line-height:1.45}
+    #mvp3 button{min-height:46px}
+    #mvp3Act,#mvp3Commit{color:white;background:var(--pb);border-color:transparent}
+    #mvp3Act{width:100%;margin-top:8px}
+    #mvp3List>section,#mvp3Final>section{margin-top:8px}
+    #mvp3List h3,#mvp3Final h3{margin:10px 0 4px;color:var(--ink);font:650 13px/1.45 Inter,Arial,sans-serif}
+    .mvp3Row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;margin:5px 0;background:var(--bg);min-height:50px}
+    .mvp3Row label,.mvp3Row .mvp3Left{display:flex;align-items:center;gap:10px;min-width:0}
+    .mvp3Row label{cursor:pointer;min-height:46px;margin:-8px 0}
+    .mvp3Text{min-width:0;display:block}
+    .mvp3Text small{display:block;color:var(--mute);font-size:12px;font-style:normal}
+    .mvp3Choice,#mvp3Ack{margin:0;padding:0;width:22px;height:22px;min-height:22px;flex-shrink:0;accent-color:var(--pb)}
+    .mvp3Row .tag{font-size:11px;white-space:normal;text-align:center;max-width:118px}
+    .mvp3Why{grid-column:1/-1;color:var(--rt)}
+    #mvp3Dialog{text-align:left}
+    #mvp3Dialog p{margin:12px 0}
+    #mvp3Sheet{padding-inline-start:20px;margin-block:8px}
+    #mvp3Sheet li{padding:3px 0}
+    #mvp3TTL{display:block;padding:6px 0;color:var(--mute)}
+    #mvp3AckLine{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-size:14px}
+    #mvp3Dialog .tools button{font-size:14px}
+    #mvp3Summary{min-height:20px;font-variant-numeric:tabular-nums}
+    @media(max-width:360px){.mvp3Row .tag{max-width:85px}}
+    @media(max-width:420px){#mvp3Dialog .tools{display:grid;grid-template-columns:1fr}}
+    </style>
+    <div class="split"><h2 id="mvp3Title" tabindex="-1">Перенос в реестр</h2><span class="tag" id="mvp3Tag"></span></div>
+    <p id="mvp3Notice" role="status"></p>
+    <div id="mvp3List"></div>
+    <div id="mvp3Final"></div>
+    <p id="mvp3Summary" aria-live="polite"></p>
+    <button type="button" id="mvp3Act" hidden disabled></button>
+    <dialog id="mvp3Dialog" aria-labelledby="mvp3Question" aria-describedby="mvp3PreviewHelp">
+      <h2 id="mvp3Question">Перенести выбранные заявки?</h2>
+      <p id="mvp3PreviewHelp">Каждая заявка попадёт в конец своего месяца. Порядок уже записанных строк не меняется.</p>
+      <ol id="mvp3Sheet"></ol>
+      <small id="mvp3TTL"></small>
+      <label id="mvp3AckLine"><input id="mvp3Ack" type="checkbox" autocomplete="off">Номера и месяцы верны</label>
+      <div class="tools">
+        <button type="button" id="mvp3Cancel" autofocus>Отмена</button>
+        <button type="button" id="mvp3Commit" disabled>Перенести</button>
+      </div>
+    </dialog>`;
+  $('counts').before(panel);
+  const el=id=>$('mvp3'+id), dialog=el('Dialog'), act=el('Act'), commit=el('Commit'), ack=el('Ack');
+  const LIMIT=24, PAGE=50;
+  const permittedOrder=v=>typeof v==='string' && /^(?:[1-9]\d{5}|ADM-[1-9]\d{0,4})$/.test(v);
+  const monthPattern=/^[1-9]\d{3}-(?:0[1-9]|1[012])$/;
+  const validTrip=v=>typeof v==='string' && /^[1-9]\d{3}-\d\d-\d\d$/.test(v)
+    && Number.isFinite(Date.parse(v+'T00:00:00Z')) && new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v;
+  const shape=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+  const exact=(v,k)=>shape(v)&&Object.keys(v).sort().join(',')===k;
+  const dateOK=x=>shape(x)&&permittedOrder(x.order)&&validTrip(x.trip)&&typeof x.month==='string'
+    &&monthPattern.test(x.month)&&x.trip.slice(0,7)===x.month;
+  const validRow=x=>exact(x,'month,order,trip')&&dateOK(x);
+  const sameRow=(a,b)=>a.order===b.order&&a.trip===b.trip&&a.month===b.month;
+  const monthTitle=s=>['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'][Number(s.slice(5))-1]+' '+s.slice(0,4);
+  const tripTitle=s=>s.split('-').reverse().join('.');
+  const orderSort=(a,b)=>a.trip.localeCompare(b.trip)||a.order.localeCompare(b.order);
+  const holdReasons=Object.freeze({
+    PAYMENT:'Оплата не подтверждена или её статус изменился.',
+    DUPLICATE:'Такой номер или связанный заказ уже есть в реестре. Новая строка не нужна.',
+    DATE:'Нужно сверить дату начала поездки.',
+    STRUCTURE:'Месяц в оригинале не готов к записи. Заявка не переносится.',
+    INELIGIBLE:'Заявка не прошла проверку.',
+    STALE:'План изменился. Перечитай реестр и проверь заново.',
+    UNAVAILABLE:'Не удалось получить подтверждённый список.',
+    NO_RECEIPT:'Результат ещё не подтверждён.'
+  });
+  const heldCodes=['PAYMENT','DUPLICATE','DATE','STRUCTURE','INELIGIBLE'];
+  const finalOK=x=>exact(x,'code,kind,month,order,trip')&&dateOK(x)
+    &&(x.kind==='VERIFIED'&&x.code==='OK'||x.kind==='UNKNOWN'&&x.code==='CHECK_REQUIRED'||x.kind==='HOLD'&&heldCodes.includes(x.code));
+  const heldOK=x=>exact(x,'code,month,order,trip')&&dateOK(x)&&heldCodes.includes(x.code);
+  function rowsOK(xs,max,f){
+    return Array.isArray(xs)&&xs.length<=max&&Array.from(xs).every(f)&&new Set(xs.map(x=>x.order)).size===xs.length;
+  }
+  function resultOK(d){
+    return exact(d,'canWrite,items,kind')&&d.canWrite===false&&d.kind==='RESULT'
+      &&rowsOK(d.items,LIMIT,finalOK)&&d.items.length>0;
+  }
+  function statusOK(d){
+    return (exact(d,'canWrite,items,kind')||exact(d,'canWrite,held,items,kind'))&&d.canWrite===false&&d.kind==='ELIGIBLE'
+      &&rowsOK(d.items,PAGE,validRow)&&(!own(d,'held')||rowsOK(d.held,PAGE,heldOK))
+      &&d.items.length+(d.held||[]).length<=PAGE
+      &&!(d.held||[]).some(a=>d.items.some(b=>a.order===b.order));
+  }
+  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+  const coded=d=>exact(d,'canWrite,code,kind')&&d.canWrite===false&&typeof d.code==='string';
+  const unavailable=d=>coded(d)&&(d.kind==='DISABLED'&&d.code==='OFF'||d.kind==='DENIED'&&d.code==='ACCESS');
+  const classifiedHold=d=>coded(d)&&d.kind==='HOLD'&&own(holdReasons,d.code);
+  let phase='hidden', reason='', candidates=[], held=[], selected=new Set(), pending=null, finals=[], preview=null, clock=0, seq=0, blocked=false, needsReopen=false;
+  const checkboxes=new Map();
+  const live=()=>host.isConnected&&!!current&&!needsRead&&!busy;
+  const clean=()=>live()&&current.lastOK===true&&!drafts.size&&!$('confirm').open;
+  const locked=()=>['previewing','preview','confirming','receipt'].includes(phase);
+  const writing=()=>phase==='confirming';
+  const fresh=()=>preview!==null&&Date.now()<preview.expiresAt&&performance.now()<preview.until;
+  function make(tag,s='',cls=''){
+    const a=document.createElement(tag);if(s)a.textContent=s;if(cls)a.className=cls;return a;
+  }
+  function group(target,header,rows,renderRow){
+    target.replaceChildren();let month='', section=null;
+    for(const entry of [...rows].sort(orderSort)){
+      if(entry.month!==month){
+        month=entry.month;section=make('section');section.append(make('h3',header+monthTitle(month)));target.append(section);
+      }
+      section.append(renderRow(entry));
+    }
+  }
+  function renderChoices(){
+    checkboxes.clear();
+    group(el('List'),'',candidates.concat(held),x=>{
+      const allow=!x.code,row=make('div','','mvp3Row'), left=make(allow?'label':'div','','mvp3Left'), caption=make('span','','mvp3Text');
+      caption.append(make('b','№'+x.order),make('small',tripTitle(x.trip)));
+      if(allow){
+        const box=make('input','','mvp3Choice');
+        box.type='checkbox';box.autocomplete='off';box.checked=false;box.value=x.order;box.setAttribute('aria-label','Выбрать №'+x.order+' на '+tripTitle(x.trip));
+        box.onchange=()=>{
+          if(phase!=='ready'||!clean()||box.checked&&selected.size>=LIMIT){box.checked=selected.has(x.order);return}
+          if(box.checked)selected.add(x.order);else selected.delete(x.order);
+          paint();
+        };
+        left.append(box);checkboxes.set(x.order,box);
+      }
+      left.append(caption);row.append(left,make('span',allow?'Можно выбрать':x.code==='DUPLICATE'?'Уже в реестре':'Пауза','tag'+(allow?'':x.code==='DUPLICATE'?' done':' warn')));
+      if(!allow)row.append(make('small',holdReasons[x.code],'mvp3Why'));
+      return row;
+    });
+  }
+  function renderFinals(){
+    group(el('Final'),'',finals,x=>{
+      const row=make('div','','mvp3Row'),left=make('span','','mvp3Text');
+      left.append(make('b','№'+x.order),make('small',tripTitle(x.trip)));
+      const label=x.kind==='VERIFIED'?'Записано':x.kind==='HOLD'?'Не отправлено':'Нужна сверка';
+      row.append(left,make('span',label,'tag'+(x.kind==='VERIFIED'?' done':' warn')));
+      if(x.kind==='HOLD'&&x.code)row.append(make('small',holdReasons[x.code],'mvp3Why'));
+      return row;
+    });
+  }
+  function paint(){
+    panel.hidden=phase==='hidden'||(!current&&!blocked);
+    act.hidden=true;act.disabled=true;act.textContent='';
+    if(panel.hidden){
+      el('Notice').textContent='';el('Tag').textContent='';el('Summary').textContent='';return;
+    }
+    const note={
+      loading:['Проверка','Обновляю список заявок.'],
+      ready:['К переносу',candidates.length?'Выбери заявки. Месяц и год определяются по дате начала поездки.':'Нет заявок, которые сейчас можно перенести.'],
+      previewing:['Проверка','Проверяю выбранные заявки и их месяцы.'],
+      preview:['Проверка','Проверь номер, дату поездки и месяц для каждой заявки.'],
+      confirming:['Переношу','Дождись результата. Не нажимай перенос повторно.'],
+      receipt:['Сверка','Проверяю результат предыдущего переноса.'],
+      uncertain:['Сверка',reason||'Не все результаты подтверждены. Повторный перенос заблокирован.'],
+      done:['Результат',reason||'Проверен результат по каждой выбранной заявке.'],
+      hold:['Пауза',reason||'Перенос недоступен. Перечитай реестр.']
+    }[phase];
+    el('Tag').textContent=note[0];
+    el('Tag').className='tag'+(phase==='done'&&finals.length&&finals.every(x=>x.kind==='VERIFIED')?' done':['uncertain','hold'].includes(phase)?' warn':'');
+    el('Notice').textContent=note[1];
+    el('List').hidden=!['ready','previewing','preview'].includes(phase)||!(candidates.length||held.length);
+    el('Final').hidden=!['uncertain','done','hold','receipt'].includes(phase)||!finals.length;
+    const canChoose=phase==='ready'&&clean();
+    for(const [key,box] of checkboxes){
+      box.checked=selected.has(key);box.disabled=!canChoose||!box.checked&&selected.size>=LIMIT;
+    }
+    el('Summary').hidden=!['ready','done','hold','uncertain','receipt'].includes(phase);
+    el('Summary').textContent='';
+    if(phase==='ready'){
+      if (!clean()&&candidates.length)el('Notice').textContent=drafts.size?'Сначала сохрани или сбрось уточнения в реестре.':'Сначала перепроверь данные реестра.';
+      el('Summary').textContent='Выбрано: '+selected.size+' из '+candidates.length+(candidates.length>LIMIT?' · до '+LIMIT+' за раз':'');
+      act.hidden=!candidates.length;act.disabled=!canChoose||!selected.size;
+      act.textContent='Проверить выбранные';
+    }
+    if(['done','hold','uncertain'].includes(phase)&&finals.length){
+      const counts=['VERIFIED','HOLD','UNKNOWN'].map(s=>finals.filter(x=>x.kind===s).length);
+      el('Summary').textContent=['Записано: '+counts[0],'Не отправлено: '+counts[1],'Нужна сверка: '+counts[2]].join(' · ');
+    }
+    if(phase==='uncertain'){act.hidden=needsReopen;act.disabled=needsReopen||busy||!host.isConnected;act.textContent='Проверить результат'}
+    if(phase==='done'||phase==='hold'){act.hidden=false;act.disabled=busy||!host.isConnected;act.textContent='Обновить список'}
+  }
+  function show(next,note=''){
+    const was=locked();phase=next;reason=note;
+    if(was!==locked())for(const item of panel.parentElement.children){
+      if(item!==panel)item.toggleAttribute('inert',locked());
+    }
+    paint();
+  }
+  function clearPreview(){
+    clearTimeout(clock);preview=null;ack.checked=false;commit.disabled=true;
+    if(dialog.open)dialog.close();
+    el('Sheet').replaceChildren();el('TTL').textContent='';commit.textContent='Перенести';
+  }
+  function resetChoices(){candidates=[];held=[];selected.clear();renderChoices()}
+  function hide(){
+    clearPreview();resetChoices();pending=null;finals=[];needsReopen=false;renderFinals();show('hidden');
+  }
+  function mark(items){
+    finals=items.map(x=>({...x}));renderFinals();
+  }
+  function forgetAll(note){
+    clearPreview();resetChoices();pending=null;mark([]);blocked=true;needsReopen=true;show('uncertain',note);
+  }
+  function noRetry(note=''){
+    if(pending&&!finals.length)mark(pending.map(x=>({...x,kind:'UNKNOWN',code:'CHECK_REQUIRED'})));
+    blocked=true;show('uncertain',note);
+  }
+  function fromResult(d){
+    if(!resultOK(d))return noRetry('Сервер не подтвердил точный результат. Не повторяй перенос.');
+    const received=d.items;
+    if(pending&&(received.length!==pending.length||pending.some(x=>!received.some(y=>sameRow(x,y))))){
+      return noRetry('Отчёт не совпал с выбранными заявками. Не повторяй перенос.');
+    }
+    pending=received.map(({order,trip,month})=>({order,trip,month}));
+    selected.clear();mark(received);
+    if(received.some(x=>x.kind==='UNKNOWN'))return noRetry();
+    blocked=false;pending=null;show('done');
+  }
+  function revoke(){
+    if(blocked)return forgetAll('Нет доступа к результату. Переоткрой мини-апп. Не повторяй перенос.');
+    hide();
+  }
+  function holdAll(code,choices){
+    mark(choices.map(x=>({...x,kind:'HOLD',code})));
+    selected.clear();pending=null;blocked=false;
+    show('hold',holdReasons[code]+' Ни одна из выбранных заявок не отправлена.');
+  }
+  function cancel(){
+    if(phase!=='preview')return;
+    show('ready');clearPreview();if(!act.disabled)act.focus();
+  }
+  function expired(){
+    if(phase!=='preview')return;
+    const list=preview?.items||[];
+    clearPreview();
+    holdAll('STALE',list);
+  }
+  function tick(){
+    if(phase!=='preview')return;
+    if(!fresh())return expired();
+    const left=Math.ceil(Math.min(preview.expiresAt-Date.now(),preview.until-performance.now())/1000);
+    el('TTL').textContent='Подтвердить в течение '+Math.max(1,left)+' с.';
+    clock=setTimeout(tick,500);
+  }
+  async function refresh(){
+    if(locked()||blocked){paint();return}
+    const run=++seq;
+    if(!live()){hide();return}
+    const visible=phase!=='hidden';
+    resetChoices();pending=null;
+    if(visible)show('loading');
+    try{
+      const data=await request7({action:'mvp.status'});
+      if(run!==seq||!live())return;
+      if(unavailable(data))return hide();
+      if(statusOK(data)){
+        mark([]);candidates=data.items.map(x=>({...x}));held=(data.held||[]).map(x=>({...x}));
+        renderChoices();return show('ready');
+      }
+      if(resultOK(data))return fromResult(data);
+      if(classifiedHold(data)){mark([]);return show('hold',holdReasons[data.code])}
+      hide();
+    }catch(_){if(run===seq){if(visible)show('hold',holdReasons.UNAVAILABLE);else hide()}}
+  }
+  async function select(){
+    if(phase!=='ready'||!clean()||!selected.size||selected.size>LIMIT)return;
+    const items=candidates.filter(x=>selected.has(x.order));
+    if(items.length!==selected.size)return holdAll('STALE',items);
+    if(typeof dialog.showModal!=='function')return show('hold','Открой мини-апп в обновлённом Telegram.');
+    const run=++seq;show('previewing');
+    try{
+      const d=await request7({action:'mvp.preview',orders:items.map(x=>x.order)});
+      if(run!==seq||!host.isConnected)return;
+      if(!clean())return holdAll('STALE',items);
+      if(unavailable(d))return hide();
+      if(resultOK(d))return fromResult(d);
+      if(classifiedHold(d))return holdAll(d.code,items);
+      const ttl=d&&typeof d.expiresAt==='number'?d.expiresAt-Date.now():0;
+      if(!exact(d,'canWrite,expiresAt,items,kind,token')||d.kind!=='PREVIEW'||d.canWrite!==false||!rowsOK(d.items,LIMIT,validRow)
+          ||d.items.length!==items.length||items.some(x=>!d.items.some(y=>sameRow(x,y)))
+          ||typeof d.token!=='string'||!/^[a-f0-9]{64}$/.test(d.token)||!Number.isSafeInteger(d.expiresAt)||ttl<=0||ttl>95000)
+        return holdAll('STALE',items);
+      preview={items:d.items.map(x=>({...x})),token:d.token,expiresAt:d.expiresAt,until:performance.now()+Math.min(ttl,90000)};
+      el('Sheet').replaceChildren();
+      for(const x of [...preview.items].sort(orderSort))el('Sheet').append(make('li','№'+x.order+' · '+tripTitle(x.trip)+' → '+monthTitle(x.month)));
+      commit.textContent='Перенести '+d.items.length;
+      ack.checked=false;commit.disabled=true;
+      show('preview');dialog.showModal();el('Cancel').focus();tick();
+    }catch(_){if(run===seq){clearPreview();holdAll('UNAVAILABLE',items)}}
+  }
+  async function submit(){
+    if(phase!=='preview'||!dialog.open||!ack.checked||commit.disabled)return;
+    if(!clean()||!fresh())return expired();
+    const token=preview.token;
+    pending=preview.items.map(x=>({...x}));
+    ++seq;mark([]);blocked=true;show('confirming');clearPreview();
+    try{
+      const d=await request7({action:'mvp.confirm',token});
+      if(unavailable(d))return forgetAll('Нет доступа к результату. Переоткрой мини-апп. Не повторяй перенос.');
+      if(classifiedHold(d)&&['STALE','INELIGIBLE'].includes(d.code))return holdAll(d.code,pending);
+      fromResult(d);
+    }catch(_){noRetry()}
+  }
+  async function reconcile(){
+    if(phase!=='uncertain'||needsReopen||busy||!host.isConnected)return;
+    ++seq;show('receipt');
+    try{
+      const d=await request7({action:'mvp.receipt'});
+      if(unavailable(d))return forgetAll('Нет доступа к результату. Переоткрой мини-апп. Не повторяй перенос.');
+      if(classifiedHold(d))return noRetry(holdReasons[d.code]+' Не повторяй перенос.');
+      fromResult(d);
+    }catch(_){noRetry()}
+  }
+  act.onclick=()=>{
+    if(act.disabled)return;
+    if(phase==='ready')select();
+    else if(phase==='uncertain')reconcile();
+    else if(phase==='done'||phase==='hold')run('list');
+  };
+  el('Cancel').onclick=cancel;
+  dialog.oncancel=e=>{e.preventDefault();cancel()};
+  dialog.onclose=()=>{if(!dialog.open)cancel()};
+  ack.onchange=()=>{commit.disabled=!(phase==='preview'&&ack.checked&&fresh()&&clean())};
+  commit.onclick=submit;
+  return {locked,writing,paint,refresh,revoke};
+}
+const batchOffR3={locked:()=>false,writing:()=>false,paint:()=>{},refresh:()=>{},revoke:()=>{}};
+let batchR3=batchOffR3;
+try{batchR3=createMvpBatchR3()}catch(_){const node=$('mvp3');if(node)node.remove()}
+
 run('list');
 };
 </script></head><body>
@@ -345,9 +754,16 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function toast(t){var e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(function(){e.style.display='none'},4500)}
 var API='https://script.google.com/macros/s/AKfycbwkIRHqhhzXl-NiKxOHZ92iWz5hedgJdfH-syR1sbMG8fO-_aOg8jV5Aa7QwHopBjMI/exec';
 function call(a,arg){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({init:INIT,a:a,arg:arg==null?'':String(arg)})}).then(function(r){return r.json()}).then(function(d){if(d&&d.error)throw new Error(d.error);return d})}
-function loading(){$('#v').innerHTML='<div class="load"><div class="spin"></div>Загружаю…</div>'}
+function trRegistryAvailable(){
+  return !!INIT&&TAB==='tr'&&!trBusy&&typeof window.mountRegistry7==='function';
+}
+function loading(){
+  var showRegistry=trRegistryAvailable();
+  $('#v').innerHTML=(showRegistry?registryEntry():'')+'<div class="load"><div class="spin"></div>Загружаю…</div>';
+  if(showRegistry)bindRegistry();
+}
 function fail(e){
-  var showRegistry=INIT&&TAB==='home';
+  var showRegistry=(INIT&&TAB==='home')||trRegistryAvailable();
   $('#v').innerHTML='<div class="card"><div class="ct">Не получилось загрузить</div><div class="empty">'+esc(e&&e.message||e)+'</div></div>'+(showRegistry?registryEntry():'');
   if(showRegistry)bindRegistry();
 }
@@ -626,7 +1042,9 @@ function renderTr(){
     }
     h+='</div>';
   }
-  $('#v').innerHTML=h;
+  var showRegistry=trRegistryAvailable();
+  $('#v').innerHTML=(showRegistry?registryEntry():'')+h;
+  if(showRegistry)bindRegistry();
   $('#trBack').onclick=function(){trReset();TRR=null;go('home')};
   $('#trReload').disabled=trBusy||trLoading;
   $('#trReload').onclick=function(){if(!trBusy){trReset();renderTr()}};
