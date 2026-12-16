@@ -167,8 +167,8 @@ window.mountRegistry7=function(container,init){
  container.innerHTML='<section id="inline7"></section>';
  const root=container.firstChild.attachShadow({mode:'open'});
  root.innerHTML="<style>\n:host{\n display:block;min-width:0;color-scheme:inherit;color:var(--ink);background:var(--bg);\n font:15px/1.4 Inter,-apple-system,BlinkMacSystemFont,\"Segoe UI\",Arial,sans-serif;\n font-variant-numeric:tabular-nums;overflow-wrap:anywhere;\n}\n*,*::before,*::after{box-sizing:border-box;min-width:0}\n[hidden]{display:none!important}\nmain{max-width:840px;margin:auto;padding:2px 0 20px}\nh1,h2,b{margin:0;font-family:Manrope,Inter,-apple-system,Arial,sans-serif;font-weight:750}\nh1{font-size:clamp(22px,5.8vw,26px);line-height:1.2;letter-spacing:-.6px}\nh2{font-size:18px;line-height:1.3;letter-spacing:-.25px}\nsmall,.muted,footer,#notice{font-size:13px;line-height:1.45;color:var(--mute)}\nbutton,select,input{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:13px;min-height:44px;color:var(--ink);background:var(--card);padding:9px 12px;color-scheme:inherit}\nbutton{font-size:14px;font-weight:600;color:var(--p);touch-action:manipulation}\nbutton:disabled{opacity:.62;cursor:default}\nbutton:active:not(:disabled){transform:scale(.98)}\n:focus-visible{outline:2px solid var(--p);outline-offset:2px}\ninput,select{width:100%;max-width:100%;font-size:16px;line-height:1.3}\ninput{cursor:text;caret-color:var(--p)}\ninput::placeholder{color:var(--mute);opacity:1}\nselect{padding-inline:10px 4px;text-overflow:ellipsis}\nheader,.split,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}\nheader{flex-wrap:wrap;gap:8px;margin:2px 0 8px}\n#when{display:block;margin-top:3px}\n.actions{gap:6px}\n#sync,[data-edit],#yes{background:var(--pb);color:white;border-color:transparent}\n#reload{display:flex;align-items:center;justify-content:center;gap:6px}\n#reload svg{width:16px;height:16px;flex-shrink:0}\n#notice:not(:empty){margin:8px 0 12px}\n#notice.error,.muted:not(small):not(:empty){padding:10px 12px;border-radius:12px;margin-bottom:10px;color:var(--rt);background:var(--rb)}\n.muted:not(small):not(:empty){color:var(--p);background:var(--tint)}\n#counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}\n.metric{padding:12px 14px;text-align:left;border-radius:16px;font-weight:500;font-size:13px;line-height:1.3;color:var(--mute)}\n.metric b{display:block;font-size:25px;line-height:1.12;margin-bottom:5px;color:var(--ink);letter-spacing:-.6px}\n.metric.selected{background:var(--tint);color:var(--p);border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p);font-weight:650}\n.metric.selected b{color:inherit}\n#bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,180px) minmax(0,160px);gap:8px;align-items:end}\n.search{position:relative;display:block}\n.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}\n#q{padding-inline-start:39px;-webkit-appearance:none}\n#scope,#year{font-size:16px}\n.filters{margin-top:8px}\n.switch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:3px;gap:3px;background:var(--tint);border-radius:15px}\n.switch button{background:transparent;color:var(--mute);border:0;line-height:1.2;padding:6px;font-size:13px;border-radius:12px}\n.switch .selected{color:var(--p);background:var(--segon);box-shadow:var(--sh)}\n.list-head{margin:20px 2px 10px;align-items:baseline}\n#total{flex-shrink:0;font-weight:500}\narticle,.empty{border:1px solid var(--line);border-radius:18px;background:var(--card);margin:0 0 10px;box-shadow:var(--sh)}\nsummary{display:block;list-style:none;cursor:pointer;padding:15px;border-radius:18px}\nsummary::-webkit-details-marker{display:none}\nsummary b{font-size:17px;letter-spacing:-.25px;line-height:1.25}\nsummary .split{justify-content:flex-start;gap:8px}\nsummary .tag{margin-left:auto}\nsummary small{display:block;margin:6px 0}\n.tag{font-size:12px;font-weight:650;border-radius:9px;padding:4px 9px;color:var(--p);background:var(--tint);flex-shrink:0}\n.warn{color:var(--rt);background:var(--rb)}.done{color:var(--gt);background:var(--gb)}\n.arrow{font-size:0;flex-shrink:0;margin:0 4px 3px 2px;width:8px;height:8px;border:solid var(--mute);border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}\ndetails[open] .arrow{transform:rotate(225deg);margin-bottom:-3px}\n.reason{font-size:14px;line-height:1.45;color:var(--ink);white-space:pre-line}\ndetails[open]{padding-bottom:14px}\ndetails[open]>:not(summary){margin-inline:15px}\n.dates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-block:12px;border-block:1px solid var(--line)}\n.dates small{display:block;font-size:12px;margin-bottom:3px}\n.dates b{font-size:14px;font-weight:650}\n.edit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 0}\n.edit label{display:grid;align-content:start;gap:5px;font-size:13px;font-weight:550}\n.edit small{grid-column:1/-1}\n.edit input{background:var(--bg);margin:0}\n.edit input[type=\"date\"]{-webkit-appearance:none;display:block;text-align:left}\ninput::-webkit-date-and-time-value{text-align:left}\n.edit [data-discard]{background:transparent}\ndetails>small{display:block;font-size:12px}\n.tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}\n.tools button{flex:1 1 auto;padding-inline:10px;font-size:13px}\n.tools [data-set].selected{background:var(--tint);border-color:transparent;opacity:1}\n.empty{padding:22px 16px;text-align:center;color:var(--mute)}\n#reset{display:block;margin:12px auto 0}\nfooter{padding:8px 3px;font-size:12px}\ndialog{width:min(420px,calc(100% - 28px));max-height:85vh;overflow:auto;padding:20px;border-radius:20px;border:1px solid var(--line);color:var(--ink);background:var(--card)}\ndialog::backdrop{background:rgba(14,10,28,.58)}\ndialog p{line-height:1.5}\n@media(max-width:680px){\n header{display:grid;grid-template-columns:1fr auto}\n header>div:first-child{display:contents}\n #when{grid-row:2;grid-column:1/-1;margin-top:-4px}\n .actions{grid-row:1;grid-column:2}\n #counts{grid-template-columns:repeat(2,minmax(0,1fr))}\n .metric{padding:10px 13px}\n .metric b{font-size:23px;margin-bottom:3px}\n #bar{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}\n .search{grid-column:1/-1}\n .switch button{font-size:12px;padding-inline:3px}\n #reload svg{display:none}\n .actions button{padding-inline:10px;font-size:13px}\n}\n@media(max-width:520px){\n .edit{grid-template-columns:minmax(0,1fr)}\n .dates b{font-size:13px}\n}\n@media(max-width:399px){\n header{display:flex;align-items:stretch}\n header>div:first-child{display:block}\n #when{margin-top:3px}\n .actions{width:100%;display:grid;grid-template-columns:1fr 1fr}\n #reload svg{display:block}\n .metric{min-height:55px;padding:7px 10px}\n .metric b{display:inline-block;font-size:20px;margin:0 7px 0 0;vertical-align:middle}\n .metric{font-size:12px}\n}\n@media(max-width:370px){\n .dates{grid-template-columns:1fr}\n .dates>div{display:flex;justify-content:space-between;gap:8px;align-items:baseline}\n .dates small{margin-bottom:0}\n .switch{grid-template-columns:repeat(2,minmax(0,1fr))}\n .switch button{font-size:13px}\n summary{padding:13px}\n summary .split{gap:6px}\n .tag{padding-inline:7px}\n}\n@media(prefers-reduced-motion:reduce){button:active:not(:disabled){transform:none}}\n</style><main>\n<header>\n<div><h1>Реестр аренд</h1><small id=\"when\"></small></div>\n<div class=\"actions\">\n<button type=\"button\" id=\"reload\" title=\"Перечитать список без запуска сверки\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 7v5h-5\"/><path d=\"M20 12a8 8 0 1 0-2.34 5.66\"/></svg>Перечитать</button>\n<button type=\"button\" id=\"sync\" hidden title=\"Обновить контрольные вкладки\">Сверить</button>\n</div></header>\n<div class=\"feedback\"><div id=\"notice\" aria-live=\"polite\">Загрузка…</div></div>\n<section id=\"counts\" aria-label=\"Фильтры по оплатам\"></section>\n<div id=\"bar\"><label class=\"search\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><circle cx=\"10\" cy=\"10\" r=\"7\"/><path d=\"M15 15l6 6\"/></svg><input type=\"search\" placeholder=\"Номер заказа, ID или причина\" aria-label=\"Найти заказ\" id=\"q\"></label><select id=\"scope\" aria-label=\"Период\"><option value=\"Период\">С 10.11.2026</option><option value=\"Ранние\">Ранние оплаты</option><option value=\"\">Весь список</option></select><select id=\"year\" aria-label=\"Год поездки\"><option value=\"\">Все годы</option><option>2026</option><option>2027</option><option value=\"?\">Год неясен</option></select></div>\n<div class=\"filters switch\" id=\"statuses\" role=\"group\" aria-label=\"Статус проверки\"></div>\n<div class=\"list-head split\"><h2 id=\"title\">Очередь</h2><small id=\"total\"></small></div>\n<section id=\"cards\"></section>\n<footer>Время оплаты — МСК. Начало поездки — местная дата. Решение фиксирует только ход проверки. Исходные суммы, даты и бронирования остаются без изменений.</footer>\n<dialog id=\"confirm\"><h2>Подтвердите действие</h2><p id=\"msg\"></p><div class=\"tools\"><button id=\"back\">Отмена</button><button id=\"yes\" class=\"selected\">Подтвердить</button></div></dialog></main>";
-const ENABLE_MVP_BATCH_R3=false;
-const ENABLE_MVP_READ_ONLY_R3=true;
+const ENABLE_MVP_BATCH_R3=true;
+const ENABLE_MVP_READ_ONLY_R3=false;
 const demo=false;
 async function request7(p){
  const url="https://script.google.com/macros/s/AKfycbzoLzAcSbfzDW5-1N9nHH3abDGEw2wf2YEzSuye84qbQvW8xhZMhiarmxmKcyIKCrTn/exec";
@@ -393,7 +393,7 @@ function createMvpBatchR3(){
     .mvp3Row label{cursor:pointer;min-height:46px;margin:-8px 0}
     .mvp3Text{min-width:0;display:block}
     .mvp3Text small{display:block;color:var(--mute);font-size:12px;font-style:normal}
-    .mvp3Choice,#mvp3Ack{margin:0;padding:0;width:22px;height:22px;min-height:22px;flex-shrink:0;accent-color:var(--pb)}
+    .mvp3Choice,#mvp3Ack,#mvp3Exclusive{margin:0;padding:0;width:22px;height:22px;min-height:22px;flex-shrink:0;accent-color:var(--pb)}
     .mvp3Row .tag{font-size:11px;white-space:normal;text-align:center;max-width:118px}
     .mvp3Why{grid-column:1/-1;color:var(--rt)}
     #mvp3Dialog{text-align:left}
@@ -401,7 +401,8 @@ function createMvpBatchR3(){
     #mvp3Sheet{padding-inline-start:20px;margin-block:8px}
     #mvp3Sheet li{padding:3px 0}
     #mvp3TTL{display:block;padding:6px 0;color:var(--mute)}
-    #mvp3AckLine{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-size:14px}
+    #mvp3AckLine,#mvp3ExclusiveLine{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-size:14px}
+    #mvp3ExclusiveLine{padding-block:8px;border-block-start:1px solid var(--line);margin-top:5px}
     #mvp3Dialog .tools button{font-size:14px}
     #mvp3Summary{min-height:20px;font-variant-numeric:tabular-nums}
     @media(max-width:360px){.mvp3Row .tag{max-width:85px}}
@@ -414,19 +415,20 @@ function createMvpBatchR3(){
     <p id="mvp3Summary" aria-live="polite"></p>
     <button type="button" id="mvp3Act" hidden disabled></button>
     <dialog id="mvp3Dialog" aria-labelledby="mvp3Question" aria-describedby="mvp3PreviewHelp">
-      <h2 id="mvp3Question">Перенести выбранные заявки?</h2>
-      <p id="mvp3PreviewHelp">Каждая заявка попадёт в конец своего месяца. Порядок уже записанных строк не меняется.</p>
+      <h2 id="mvp3Question">Перенести выбранную заявку?</h2>
+      <p id="mvp3PreviewHelp">Заявка попадёт в подготовленную пустую строку указанного месяца. Существующие строки не сдвигаются.</p>
       <ol id="mvp3Sheet"></ol>
       <small id="mvp3TTL"></small>
-      <label id="mvp3AckLine"><input id="mvp3Ack" type="checkbox" autocomplete="off">Номера и месяцы верны</label>
+      <label id="mvp3AckLine"><input id="mvp3Ack" type="checkbox" autocomplete="off">Номер, дата и месяц верны</label>
+      <label id="mvp3ExclusiveLine"><input id="mvp3Exclusive" type="checkbox" autocomplete="off">Подтверждаю: сейчас никто не редактирует строки или разметку этого месяца.</label>
       <div class="tools">
         <button type="button" id="mvp3Cancel" autofocus>Отмена</button>
         <button type="button" id="mvp3Commit" disabled>Перенести</button>
       </div>
     </dialog>`;
   $('counts').before(panel);
-  const el=id=>$('mvp3'+id), dialog=el('Dialog'), act=el('Act'), commit=el('Commit'), ack=el('Ack');
-  const LIMIT=24, PAGE=50;
+  const el=id=>$('mvp3'+id), dialog=el('Dialog'), act=el('Act'), commit=el('Commit'), ack=el('Ack'), exclusive=el('Exclusive');
+  const LIMIT=1, PAGE=1;
   const permittedOrder=v=>typeof v==='string' && /^(?:[1-9]\d{5}|ADM-[1-9]\d{0,4})$/.test(v);
   const monthPattern=/^[1-9]\d{3}-(?:0[1-9]|1[012])$/;
   const validTrip=v=>typeof v==='string' && /^[1-9]\d{3}-\d\d-\d\d$/.test(v)
@@ -528,9 +530,9 @@ function createMvpBatchR3(){
     }
     const note={
       loading:['Проверка','Обновляю список заявок.'],
-      ready:['К переносу',candidates.length?'Выбери заявки. Месяц и год определяются по дате начала поездки.':'Нет заявок, которые сейчас можно перенести.'],
-      previewing:['Проверка','Проверяю выбранные заявки и их месяцы.'],
-      preview:['Проверка','Проверь номер, дату поездки и месяц для каждой заявки.'],
+      ready:['К переносу',candidates.length?'Выбери одну заявку. Месяц и год определяются по дате начала поездки.':'Нет заявок, которые сейчас можно перенести.'],
+      previewing:['Проверка','Проверяю заявку и место в реестре.'],
+      preview:['Проверка','Проверь номер, дату поездки и месяц.'],
       confirming:['Переношу','Дождись результата. Не нажимай перенос повторно.'],
       receipt:['Сверка','Проверяю результат предыдущего переноса.'],
       uncertain:['Сверка',reason||'Не все результаты подтверждены. Повторный перенос заблокирован.'],
@@ -552,7 +554,7 @@ function createMvpBatchR3(){
       if (!clean()&&candidates.length)el('Notice').textContent=drafts.size?'Сначала сохрани или сбрось уточнения в реестре.':'Сначала перепроверь данные реестра.';
       el('Summary').textContent='Выбрано: '+selected.size+' из '+candidates.length+(candidates.length>LIMIT?' · до '+LIMIT+' за раз':'');
       act.hidden=!candidates.length;act.disabled=!canChoose||!selected.size;
-      act.textContent='Проверить выбранные';
+      act.textContent='Проверить заявку';
     }
     if(['done','hold','uncertain'].includes(phase)&&finals.length){
       const counts=['VERIFIED','HOLD','UNKNOWN'].map(s=>finals.filter(x=>x.kind===s).length);
@@ -569,7 +571,7 @@ function createMvpBatchR3(){
     paint();
   }
   function clearPreview(){
-    clearTimeout(clock);preview=null;ack.checked=false;commit.disabled=true;
+    clearTimeout(clock);preview=null;ack.checked=false;exclusive.checked=false;commit.disabled=true;
     if(dialog.open)dialog.close();
     el('Sheet').replaceChildren();el('TTL').textContent='';commit.textContent='Перенести';
   }
@@ -605,7 +607,7 @@ function createMvpBatchR3(){
   function holdAll(code,choices){
     mark(choices.map(x=>({...x,kind:'HOLD',code})));
     selected.clear();pending=null;blocked=false;
-    show('hold',holdReasons[code]+' Ни одна из выбранных заявок не отправлена.');
+    show('hold',holdReasons[code]+' Заявка не отправлена.');
   }
   function cancel(){
     if(phase!=='preview')return;
@@ -665,21 +667,21 @@ function createMvpBatchR3(){
       preview={items:d.items.map(x=>({...x})),token:d.token,expiresAt:d.expiresAt,until:performance.now()+Math.min(ttl,90000)};
       el('Sheet').replaceChildren();
       for(const x of [...preview.items].sort(orderSort))el('Sheet').append(make('li','№'+x.order+' · '+tripTitle(x.trip)+' → '+monthTitle(x.month)));
-      commit.textContent='Перенести '+d.items.length;
-      ack.checked=false;commit.disabled=true;
+      commit.textContent='Перенести №'+d.items[0].order;
+      ack.checked=false;exclusive.checked=false;commit.disabled=true;
       show('preview');dialog.showModal();el('Cancel').focus();tick();
     }catch(_){if(run===seq){clearPreview();holdAll('UNAVAILABLE',items)}}
   }
   async function submit(){
-    if(phase!=='preview'||!dialog.open||!ack.checked||commit.disabled)return;
+    if(phase!=='preview'||!dialog.open||!ack.checked||!exclusive.checked||commit.disabled)return;
     if(!clean()||!fresh())return expired();
     const token=preview.token;
     pending=preview.items.map(x=>({...x}));
     ++seq;mark([]);blocked=true;show('confirming');clearPreview();
     try{
-      const d=await request7({action:'mvp.confirm',token});
+      const d=await request7({action:'mvp.confirm',token,exclusiveSlotConfirmed:true});
       if(unavailable(d))return forgetAll('Нет доступа к результату. Переоткрой мини-апп. Не повторяй перенос.');
-      if(classifiedHold(d)&&['STALE','INELIGIBLE'].includes(d.code))return holdAll(d.code,pending);
+      if(classifiedHold(d)&&d.code==='STALE')return holdAll(d.code,pending);
       fromResult(d);
     }catch(_){noRetry()}
   }
@@ -702,7 +704,7 @@ function createMvpBatchR3(){
   el('Cancel').onclick=cancel;
   dialog.oncancel=e=>{e.preventDefault();cancel()};
   dialog.onclose=()=>{if(!dialog.open)cancel()};
-  ack.onchange=()=>{commit.disabled=!(phase==='preview'&&ack.checked&&fresh()&&clean())};
+  ack.onchange=exclusive.onchange=()=>{commit.disabled=!(phase==='preview'&&ack.checked&&exclusive.checked&&fresh()&&clean())};
   commit.onclick=submit;
   return {locked,writing,paint,refresh,revoke};
 }
