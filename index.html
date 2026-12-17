@@ -393,7 +393,7 @@ function createMvpBatchR3(){
     .mvp3Row label{cursor:pointer;min-height:46px;margin:-8px 0}
     .mvp3Text{min-width:0;display:block}
     .mvp3Text small{display:block;color:var(--mute);font-size:12px;font-style:normal}
-    .mvp3Choice,#mvp3Ack,#mvp3Exclusive{margin:0;padding:0;width:22px;height:22px;min-height:22px;flex-shrink:0;accent-color:var(--pb)}
+    .mvp3Choice,#mvp3Ack{margin:0;padding:0;width:22px;height:22px;min-height:22px;flex-shrink:0;accent-color:var(--pb)}
     .mvp3Row .tag{font-size:11px;white-space:normal;text-align:center;max-width:118px}
     .mvp3Why{grid-column:1/-1;color:var(--rt)}
     #mvp3Dialog{text-align:left}
@@ -401,8 +401,7 @@ function createMvpBatchR3(){
     #mvp3Sheet{padding-inline-start:20px;margin-block:8px}
     #mvp3Sheet li{padding:3px 0}
     #mvp3TTL{display:block;padding:6px 0;color:var(--mute)}
-    #mvp3AckLine,#mvp3ExclusiveLine{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-size:14px}
-    #mvp3ExclusiveLine{padding-block:8px;border-block-start:1px solid var(--line);margin-top:5px}
+    #mvp3AckLine{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-size:14px}
     #mvp3Dialog .tools button{font-size:14px}
     #mvp3Summary{min-height:20px;font-variant-numeric:tabular-nums}
     @media(max-width:360px){.mvp3Row .tag{max-width:85px}}
@@ -415,20 +414,19 @@ function createMvpBatchR3(){
     <p id="mvp3Summary" aria-live="polite"></p>
     <button type="button" id="mvp3Act" hidden disabled></button>
     <dialog id="mvp3Dialog" aria-labelledby="mvp3Question" aria-describedby="mvp3PreviewHelp">
-      <h2 id="mvp3Question">Перенести выбранную заявку?</h2>
-      <p id="mvp3PreviewHelp">Заявка попадёт в подготовленную пустую строку указанного месяца. Существующие строки не сдвигаются.</p>
+      <h2 id="mvp3Question">Перенести выбранные заявки?</h2>
+      <p id="mvp3PreviewHelp">Каждая заявка попадёт в конец своего месяца. Порядок уже записанных строк не меняется.</p>
       <ol id="mvp3Sheet"></ol>
       <small id="mvp3TTL"></small>
-      <label id="mvp3AckLine"><input id="mvp3Ack" type="checkbox" autocomplete="off">Номер, дата и месяц верны</label>
-      <label id="mvp3ExclusiveLine"><input id="mvp3Exclusive" type="checkbox" autocomplete="off">Подтверждаю: сейчас никто не редактирует строки или разметку этого месяца.</label>
+      <label id="mvp3AckLine"><input id="mvp3Ack" type="checkbox" autocomplete="off">Номера, даты поездок и месяцы верны</label>
       <div class="tools">
         <button type="button" id="mvp3Cancel" autofocus>Отмена</button>
         <button type="button" id="mvp3Commit" disabled>Перенести</button>
       </div>
     </dialog>`;
   $('counts').before(panel);
-  const el=id=>$('mvp3'+id), dialog=el('Dialog'), act=el('Act'), commit=el('Commit'), ack=el('Ack'), exclusive=el('Exclusive');
-  const LIMIT=1, PAGE=1;
+  const el=id=>$('mvp3'+id), dialog=el('Dialog'), act=el('Act'), commit=el('Commit'), ack=el('Ack');
+  const LIMIT=24, PAGE=50;
   const permittedOrder=v=>typeof v==='string' && /^(?:[1-9]\d{5}|ADM-[1-9]\d{0,4})$/.test(v);
   const monthPattern=/^[1-9]\d{3}-(?:0[1-9]|1[012])$/;
   const validTrip=v=>typeof v==='string' && /^[1-9]\d{3}-\d\d-\d\d$/.test(v)
@@ -454,7 +452,7 @@ function createMvpBatchR3(){
   });
   const heldCodes=['PAYMENT','DUPLICATE','DATE','STRUCTURE','INELIGIBLE'];
   const finalOK=x=>exact(x,'code,kind,month,order,trip')&&dateOK(x)
-    &&(x.kind==='VERIFIED'&&x.code==='OK'||x.kind==='UNKNOWN'&&x.code==='CHECK_REQUIRED'||x.kind==='HOLD'&&heldCodes.includes(x.code));
+    &&(x.kind==='VERIFIED'&&x.code==='OK'||x.kind==='UNKNOWN'&&x.code==='CHECK_REQUIRED');
   const heldOK=x=>exact(x,'code,month,order,trip')&&dateOK(x)&&heldCodes.includes(x.code);
   function rowsOK(xs,max,f){
     return Array.isArray(xs)&&xs.length<=max&&Array.from(xs).every(f)&&new Set(xs.map(x=>x.order)).size===xs.length;
@@ -475,7 +473,8 @@ function createMvpBatchR3(){
   const classifiedHold=d=>coded(d)&&d.kind==='HOLD'&&own(holdReasons,d.code);
   let phase='hidden', reason='', candidates=[], held=[], selected=new Set(), pending=null, finals=[], preview=null, clock=0, seq=0, blocked=false, needsReopen=false;
   const checkboxes=new Map();
-  const live=()=>host.isConnected&&!!current&&!needsRead&&!busy;
+  const connected=()=>host.isConnected&&!busy;
+  const live=()=>connected()&&!!current&&!needsRead;
   const clean=()=>live()&&current.lastOK===true&&!drafts.size&&!$('confirm').open;
   const locked=()=>['previewing','preview','confirming','receipt'].includes(phase);
   const writing=()=>phase==='confirming';
@@ -523,16 +522,16 @@ function createMvpBatchR3(){
     });
   }
   function paint(){
-    panel.hidden=phase==='hidden'||(!current&&!blocked);
+    panel.hidden=phase==='hidden'||(!current&&!blocked&&phase!=='done');
     act.hidden=true;act.disabled=true;act.textContent='';
     if(panel.hidden){
       el('Notice').textContent='';el('Tag').textContent='';el('Summary').textContent='';return;
     }
     const note={
       loading:['Проверка','Обновляю список заявок.'],
-      ready:['К переносу',candidates.length?'Выбери одну заявку. Месяц и год определяются по дате начала поездки.':'Нет заявок, которые сейчас можно перенести.'],
-      previewing:['Проверка','Проверяю заявку и место в реестре.'],
-      preview:['Проверка','Проверь номер, дату поездки и месяц.'],
+      ready:['К переносу',candidates.length?'Выбери заявки. Месяц и год определяются по дате начала поездки.':'Нет заявок, которые сейчас можно перенести.'],
+      previewing:['Проверка','Проверяю выбранные заявки и их месяцы.'],
+      preview:['Проверка','Проверь номер, дату поездки и месяц для каждой заявки.'],
       confirming:['Переношу','Дождись результата. Не нажимай перенос повторно.'],
       receipt:['Сверка','Проверяю результат предыдущего переноса.'],
       uncertain:['Сверка',reason||'Не все результаты подтверждены. Повторный перенос заблокирован.'],
@@ -554,7 +553,7 @@ function createMvpBatchR3(){
       if (!clean()&&candidates.length)el('Notice').textContent=drafts.size?'Сначала сохрани или сбрось уточнения в реестре.':'Сначала перепроверь данные реестра.';
       el('Summary').textContent='Выбрано: '+selected.size+' из '+candidates.length+(candidates.length>LIMIT?' · до '+LIMIT+' за раз':'');
       act.hidden=!candidates.length;act.disabled=!canChoose||!selected.size;
-      act.textContent='Проверить заявку';
+      act.textContent='Проверить выбранные';
     }
     if(['done','hold','uncertain'].includes(phase)&&finals.length){
       const counts=['VERIFIED','HOLD','UNKNOWN'].map(s=>finals.filter(x=>x.kind===s).length);
@@ -571,7 +570,7 @@ function createMvpBatchR3(){
     paint();
   }
   function clearPreview(){
-    clearTimeout(clock);preview=null;ack.checked=false;exclusive.checked=false;commit.disabled=true;
+    clearTimeout(clock);preview=null;ack.checked=false;commit.disabled=true;
     if(dialog.open)dialog.close();
     el('Sheet').replaceChildren();el('TTL').textContent='';commit.textContent='Перенести';
   }
@@ -607,7 +606,7 @@ function createMvpBatchR3(){
   function holdAll(code,choices){
     mark(choices.map(x=>({...x,kind:'HOLD',code})));
     selected.clear();pending=null;blocked=false;
-    show('hold',holdReasons[code]+' Заявка не отправлена.');
+    show('hold',holdReasons[code]+' Ни одна из выбранных заявок не отправлена.');
   }
   function cancel(){
     if(phase!=='preview')return;
@@ -629,22 +628,24 @@ function createMvpBatchR3(){
   async function refresh(){
     if(locked()||blocked){paint();return}
     const run=++seq;
-    if(!live()){hide();return}
+    if(!connected()){hide();return}
     const visible=phase!=='hidden';
     resetChoices();pending=null;
     if(visible)show('loading');
     try{
       const data=await request7({action:'mvp.status'});
-      if(run!==seq||!live())return;
+      if(run!==seq||!connected())return;
       if(unavailable(data))return hide();
+      if(resultOK(data))return fromResult(data);
+      // A receipt can be recovered when the old view fails; a new write cannot.
+      if(!live()||current.lastOK!==true)return hide();
       if(statusOK(data)){
         mark([]);candidates=data.items.map(x=>({...x}));held=(data.held||[]).map(x=>({...x}));
         renderChoices();return show('ready');
       }
-      if(resultOK(data))return fromResult(data);
       if(classifiedHold(data)){mark([]);return show('hold',holdReasons[data.code])}
       hide();
-    }catch(_){if(run===seq){if(visible)show('hold',holdReasons.UNAVAILABLE);else hide()}}
+    }catch(_){if(run===seq){if(visible&&live()&&current.lastOK===true)show('hold',holdReasons.UNAVAILABLE);else hide()}}
   }
   async function select(){
     if(phase!=='ready'||!clean()||!selected.size||selected.size>LIMIT)return;
@@ -667,19 +668,19 @@ function createMvpBatchR3(){
       preview={items:d.items.map(x=>({...x})),token:d.token,expiresAt:d.expiresAt,until:performance.now()+Math.min(ttl,90000)};
       el('Sheet').replaceChildren();
       for(const x of [...preview.items].sort(orderSort))el('Sheet').append(make('li','№'+x.order+' · '+tripTitle(x.trip)+' → '+monthTitle(x.month)));
-      commit.textContent='Перенести №'+d.items[0].order;
-      ack.checked=false;exclusive.checked=false;commit.disabled=true;
+      commit.textContent='Перенести '+d.items.length;
+      ack.checked=false;commit.disabled=true;
       show('preview');dialog.showModal();el('Cancel').focus();tick();
     }catch(_){if(run===seq){clearPreview();holdAll('UNAVAILABLE',items)}}
   }
   async function submit(){
-    if(phase!=='preview'||!dialog.open||!ack.checked||!exclusive.checked||commit.disabled)return;
+    if(phase!=='preview'||!dialog.open||!ack.checked||commit.disabled)return;
     if(!clean()||!fresh())return expired();
     const token=preview.token;
     pending=preview.items.map(x=>({...x}));
     ++seq;mark([]);blocked=true;show('confirming');clearPreview();
     try{
-      const d=await request7({action:'mvp.confirm',token,exclusiveSlotConfirmed:true});
+      const d=await request7({action:'mvp.confirm',token});
       if(unavailable(d))return forgetAll('Нет доступа к результату. Переоткрой мини-апп. Не повторяй перенос.');
       if(classifiedHold(d)&&d.code==='STALE')return holdAll(d.code,pending);
       fromResult(d);
@@ -704,7 +705,7 @@ function createMvpBatchR3(){
   el('Cancel').onclick=cancel;
   dialog.oncancel=e=>{e.preventDefault();cancel()};
   dialog.onclose=()=>{if(!dialog.open)cancel()};
-  ack.onchange=exclusive.onchange=()=>{commit.disabled=!(phase==='preview'&&ack.checked&&exclusive.checked&&fresh()&&clean())};
+  ack.onchange=()=>{commit.disabled=!(phase==='preview'&&ack.checked&&fresh()&&clean())};
   commit.onclick=submit;
   return {locked,writing,paint,refresh,revoke};
 }
