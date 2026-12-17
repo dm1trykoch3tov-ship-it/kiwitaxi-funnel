@@ -635,17 +635,20 @@ function createMvpBatchR3(){
     if(!connected()){hide();return}
     const visible=phase!=='hidden';
     resetChoices();pending=null;
-    if(visible||(live()&&current.lastOK===true))show('loading');
+    if(visible||current)show('loading');
     try{
       const data=await request7({action:'mvp.status'});
       if(run!==seq||!connected())return;
       if(unavailable(data))return hide();
       if(resultOK(data))return fromResult(data);
-      // A receipt can be recovered when the old view fails; a new write cannot.
-      if(!live()||current.lastOK!==true)return hide();
+      // Signed diagnostics remain visible even if the older reconciliation is stale.
       if(data?.kind==='READ_ONLY_LIST'&&statusOK({...data,kind:'ELIGIBLE'})){
         mark([]);candidates=data.items.map(x=>({...x}));held=(data.held||[]).map(x=>({...x}));
         show('readonly');renderChoices();paint();return;
+      }
+      if(!live()||current.lastOK!==true){
+        if(classifiedHold(data)&&current){mark([]);return show('hold',holdReasons[data.code])}
+        return hide();
       }
       if(statusOK(data)){
         mark([]);candidates=data.items.map(x=>({...x}));held=(data.held||[]).map(x=>({...x}));
