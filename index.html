@@ -181,6 +181,7 @@ async function request7(p){
  }finally{clearTimeout(timer)}
 }
 
+let registryStatusReading=false;
 const $=s=>root.getElementById(s);
 const words=['К разбору','В работе','Сверено'];
 let current=null,mode='issue',state='',busy=false,opened='',queued=null;
@@ -247,7 +248,7 @@ function render(){
  }).join('')||'<div class="empty">По этим условиям заказов нет. <button id="reset">Сбросить фильтры</button></div>';
 }
 async function run(action,params={}){
- if(busy||batchR3.locked())return;
+ if(busy||registryStatusReading||batchR3.locked())return;
  if(action!=='list'&&needsRead)return hint('Сначала нажми «Перечитать».',true);
  if((action==='sync'&&drafts.size)||(action==='status'&&drafts.has(String(params.id))))return hint('Сначала сохрани или сбрось уточнения.',true);
  busy=true;batchR3.paint();writing=action!=='list';hint(action==='sync'?'Идёт сверка…':['edit','status'].includes(action)?'Сохраняю…':'Читаю реестр…');$('sync').disabled=true;$('reload').disabled=true;
@@ -268,7 +269,9 @@ async function run(action,params={}){
   }
   hint((current.lastOK?'':'Проверьте журнал авто. ')+current.notice,!current.lastOK);
  }catch(e){needsRead=true;hint((e.message?.match(/[А-Яа-я]/)?e.message:'Не удалось подтвердить результат.')+(current?' Запись приостановлена. Нажми «Перечитать».':''),true)}
- finally{busy=false;writing=false;$('sync').disabled=needsRead;$('reload').disabled=false;render();batchR3.refresh()}
+ finally{busy=false;writing=false;registryStatusReading=true;render();
+  try{await batchR3.refresh()}finally{registryStatusReading=false;$('sync').disabled=needsRead;$('reload').disabled=false;render()}
+ }
 }
 function confirmAction(text,fn){queued=fn;$('msg').textContent=text;$('confirm').showModal()}
 $('yes').onclick=()=>{$('confirm').close();const fire=queued;queued=null;if(fire)fire()};
@@ -631,7 +634,7 @@ function createMvpBatchR3(){
     if(!connected()){hide();return}
     const visible=phase!=='hidden';
     resetChoices();pending=null;
-    if(visible)show('loading');
+    if(visible||(live()&&current.lastOK===true))show('loading');
     try{
       const data=await request7({action:'mvp.status'});
       if(run!==seq||!connected())return;
