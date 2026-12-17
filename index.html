@@ -497,7 +497,7 @@ function createMvpBatchR3(){
   function renderChoices(){
     checkboxes.clear();
     group(el('List'),'',candidates.concat(held),x=>{
-      const allow=!x.code,row=make('div','','mvp3Row'), left=make(allow?'label':'div','','mvp3Left'), caption=make('span','','mvp3Text');
+      const inspection=phase==='readonly',allow=!x.code&&!inspection,row=make('div','','mvp3Row'), left=make(allow?'label':'div','','mvp3Left'), caption=make('span','','mvp3Text');
       caption.append(make('b','№'+x.order),make('small',tripTitle(x.trip)));
       if(allow){
         const box=make('input','','mvp3Choice');
@@ -509,8 +509,8 @@ function createMvpBatchR3(){
         };
         left.append(box);checkboxes.set(x.order,box);
       }
-      left.append(caption);row.append(left,make('span',allow?'Можно выбрать':x.code==='DUPLICATE'?'Уже в реестре':'Пауза','tag'+(allow?'':x.code==='DUPLICATE'?' done':' warn')));
-      if(!allow)row.append(make('small',holdReasons[x.code],'mvp3Why'));
+      left.append(caption);row.append(left,make('span',allow?'Можно выбрать':!x.code?'Только просмотр':x.code==='DUPLICATE'?'Уже в реестре':'Пауза','tag'+(allow?'':x.code==='DUPLICATE'?' done':' warn')));
+      if(x.code)row.append(make('small',holdReasons[x.code],'mvp3Why'));
       return row;
     });
   }
@@ -532,6 +532,7 @@ function createMvpBatchR3(){
     }
     const note={
       loading:['Проверка','Обновляю список заявок.'],
+      readonly:['Предпросмотр без записи',candidates.length?'Проверь, в какие месяцы попадут заявки. Перенос выключен.':'Нет заявок, доступных для переноса. Запись выключена.'],
       ready:['К переносу',candidates.length?'Выбери заявки. Месяц и год определяются по дате начала поездки.':'Нет заявок, которые сейчас можно перенести.'],
       previewing:['Проверка','Проверяю выбранные заявки и их месяцы.'],
       preview:['Проверка','Проверь номер, дату поездки и месяц для каждой заявки.'],
@@ -544,7 +545,7 @@ function createMvpBatchR3(){
     el('Tag').textContent=note[0];
     el('Tag').className='tag'+(phase==='done'&&finals.length&&finals.every(x=>x.kind==='VERIFIED')?' done':['uncertain','hold'].includes(phase)?' warn':'');
     el('Notice').textContent=note[1];
-    el('List').hidden=!['ready','previewing','preview'].includes(phase)||!(candidates.length||held.length);
+    el('List').hidden=!['ready','readonly','previewing','preview'].includes(phase)||!(candidates.length||held.length);
     el('Final').hidden=!['uncertain','done','hold','receipt'].includes(phase)||!finals.length;
     const canChoose=phase==='ready'&&clean();
     for(const [key,box] of checkboxes){
@@ -642,6 +643,10 @@ function createMvpBatchR3(){
       if(resultOK(data))return fromResult(data);
       // A receipt can be recovered when the old view fails; a new write cannot.
       if(!live()||current.lastOK!==true)return hide();
+      if(data?.kind==='READ_ONLY_LIST'&&statusOK({...data,kind:'ELIGIBLE'})){
+        mark([]);candidates=data.items.map(x=>({...x}));held=(data.held||[]).map(x=>({...x}));
+        show('readonly');renderChoices();paint();return;
+      }
       if(statusOK(data)){
         mark([]);candidates=data.items.map(x=>({...x}));held=(data.held||[]).map(x=>({...x}));
         renderChoices();return show('ready');
